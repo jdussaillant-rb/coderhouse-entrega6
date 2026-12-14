@@ -1,0 +1,11 @@
+# Dependencias de desarrollo y testeo (incluye las de ejecución)
+-r requirements.txt
+pytest>=9.2,<10
+pytest-asyncio>=1.5,<2
+mypy>=2.4,<3
+# Cliente HTTP del SDK de openai; tests/test_cli.py lo importa directo para construir errores de API falsos.
+httpx2>=2.18,<3
+# Para abrir y volver a ejecutar demo.ipynb (Jupyter o VS Code).
+ipykernel>=7.4,<8
+nbclient>=0.11,<1
+nbformat>=5.11,<6
