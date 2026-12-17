@@ -57,8 +57,9 @@ class Settings(BaseModel):
     # Síntesis que puede rechazar la validación antes de cerrar igual, con aviso.
     max_intentos_sintesis: int = Field(default=2, ge=1, le=4)
     # recursion_limit del agente ReAct de cada especialista: cada vuelta
-    # herramienta + modelo usa 2 pasos, así que 10 permite 4 llamadas y la respuesta.
-    especialista_max_pasos: int = Field(default=10, ge=3, le=30)
+    # modelo + herramienta usa 2 pasos, así que 16 permite 7 llamadas y la respuesta
+    # (el analista hace una llamada por resultado intermedio y suele necesitar 6 o 7).
+    especialista_max_pasos: int = Field(default=16, ge=3, le=30)
 
     @classmethod
     def from_env(cls, **overrides: Any) -> Settings:

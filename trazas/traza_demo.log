@@ -1,173 +1,173 @@
 === [pyme_credito] flujo base: investigador -> analista -> síntesis (el ejemplo del enunciado) · 10/11 verificaciones
 Consulta: "Un cliente del plan Pyme tuvo 2 h 10 min de caída no programada en noviembre (30 días). ¿Qué disponibilidad tuvo y qué crédito le corresponde según el SLA?"
   supervisor → investigador: Faltan datos sobre el SLA del plan Pyme, como la disponibilidad garantizada y las condiciones para el crédito por caída no programada.
-      instrucción: "Busca en los documentos internos la disponibilidad garantizada del plan Pyme y las condiciones específicas del SLA para caídas no programadas, incluyendo el cá…"
-  investigador · buscar_documentos(consulta='disponibilidad garantizada del plan Pyme') → [{"id": "05_sla_clientes.pdf#p2", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador · buscar_documentos(consulta='SLA caídas no programadas') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador · buscar_documentos(consulta='cálculo del crédito por caídas no programadas') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Disponibilidad garantizada del plan Pyme**: - Disponibilidad mensual: 99,9% - Indisponibilidad máxima al mes: 43 minutos - Fuente: Acuerdo de Nivel de Serv…
-  supervisor → analista: Faltan los cálculos de disponibilidad y crédito que debe realizar el analista.
-      instrucción: "Calcula la disponibilidad del cliente del plan Pyme para noviembre, considerando que tuvo 2 horas y 10 minutos de caída no programada. Luego, determina el créd…"
-  analista · calcular(expresion='2 * 60 + 10') → {"expresion": "2 * 60 + 10", "resultado": 130}
-  analista · calcular(expresion='43') → {"expresion": "43", "resultado": 43}
-  analista · calcular(expresion='(30 * 24 * 60) - 130') → {"expresion": "(30 * 24 * 60) - 130", "resultado": 43070}
-  analista · calcular(expresion='(43070 / 43080) * 100') → {"expresion": "(43070 / 43080) * 100", "resultado": 99.976787}
-  analista · ubicar_en_tramo(valor=99.976787, tramos=[{'etiqueta': 'desde 99,0% hasta el compromiso del plan: 10%', 'desde': 99, 'hasta': 99.9}, {'etiqueta': 'desde 95,0% hasta menos de 99…) → ERROR ERROR: 99.976787 no cae en ningún tramo: revisa los límites (desde inclusive, hasta exclu…
-  analista · ubicar_en_tramo(valor=99.976787, tramos=[{'etiqueta': 'desde 99,0% hasta el compromiso del plan: 10%', 'desde': 99, 'hasta': 100}, {'etiqueta': 'desde 95,0% hasta menos de 99,…) → {"valor": 99.976787, "tramo": "desde 99,0% hasta el compromiso del plan: 10%"}
-  analista responde [INCOMPLETO]: (El analista agotó sus 10 pasos sin terminar su respuesta.)
-  supervisor → analista: El analista no completó su cálculo de disponibilidad y crédito correspondiente, lo que deja la respuesta incompleta.
-      instrucción: "Revisa y completa el cálculo de la disponibilidad del cliente del plan Pyme para noviembre, considerando que tuvo 2 horas y 10 minutos de caída no programada. …"
-  analista · calcular(expresion='2 * 60 + 10') → {"expresion": "2 * 60 + 10", "resultado": 130}
-  analista · calcular(expresion='43') → {"expresion": "43", "resultado": 43}
-  analista · calcular(expresion='(30 * 24 * 60) - 130') → {"expresion": "(30 * 24 * 60) - 130", "resultado": 43070}
-  analista · calcular(expresion='(43070 / (30 * 24 * 60)) * 100') → {"expresion": "(43070 / (30 * 24 * 60)) * 100", "resultado": 99.699074}
-  analista · ubicar_en_tramo(valor=99.699074, tramos=[{'etiqueta': 'desde 99,0% hasta el compromiso del plan: 10%', 'desde': 99, 'hasta': 99.9}, {'etiqueta': 'desde 95,0% hasta menos de 99…) → {"valor": 99.699074, "tramo": "desde 99,0% hasta el compromiso del plan: 10%"}
-  analista responde: - **Cálculo de la caída no programada**: - 2 horas y 10 minutos equivalen a: \(2 \times 60 + 10 = 130\) minutos [05_sla_clientes.pdf#p2]. - **Cálculo de la dis…
-  supervisor → analista: El analista no completó el cálculo del crédito correspondiente, ya que concluyó que el cliente tiene derecho a un crédito del 10%, pero esto es incorrecto porq…
-      instrucción: "Revisa el cálculo del crédito correspondiente. La disponibilidad calculada es de 99.699%, lo que indica que el cliente no tiene derecho a crédito, ya que está …"
+      instrucción: "Busca en los documentos internos los datos del SLA para el plan Pyme, incluyendo la disponibilidad garantizada y las condiciones para el crédito en caso de caí…"
+  investigador · buscar_documentos(consulta='SLA plan Pyme disponibilidad garantizada condiciones crédito caídas no programadas') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador responde: - **Disponibilidad garantizada para el plan Pyme**: 99,9% **Indisponibilidad máxima al mes**: 43 minutos [05_sla_clientes.pdf#p2] - **Condiciones para el crédi…
+  supervisor → analista: Faltan los cálculos de disponibilidad y el crédito correspondiente según el SLA.
+      instrucción: "Calcula la disponibilidad del cliente del plan Pyme que tuvo 2 h 10 min de caída no programada en noviembre (30 días). Luego, determina el crédito que le corre…"
   analista · calcular(expresion='2 * 60 + 10') → {"expresion": "2 * 60 + 10", "resultado": 130}
   analista · calcular(expresion='30 * 24 * 60') → {"expresion": "30 * 24 * 60", "resultado": 43200}
-  analista · calcular(expresion='(43070 / 43200) * 100') → {"expresion": "(43070 / 43200) * 100", "resultado": 99.699074}
-  analista · ubicar_en_tramo(valor=99.699, tramos=[{'etiqueta': 'desde 99,0% hasta el compromiso del plan: 10%', 'desde': 99.0, 'hasta': 99.9}, {'etiqueta': 'desde 95,0% hasta menos de 99,…) → {"valor": 99.699, "tramo": "desde 99,0% hasta el compromiso del plan: 10%"}
-  analista · ubicar_en_tramo(valor=99.699, tramos=[{'etiqueta': 'desde 99,0% hasta el compromiso del plan: 10%', 'desde': 99.0, 'hasta': 99.9}, {'etiqueta': 'desde 95,0% hasta menos de 99,…) → {"valor": 99.699, "tramo": "desde 99,0% hasta el compromiso del plan: 10%"}
-  analista responde: - **Cálculo de la caída no programada**: - 2 horas y 10 minutos equivalen a: \(2 \times 60 + 10 = 130\) minutos [05_sla_clientes.pdf#p2]. - **Cálculo de la dis…
-  supervisor → sintetizador: El analista ha calculado correctamente la disponibilidad y ha concluido que el cliente no tiene derecho a crédito, lo que es coherente con los datos del invest…
+  analista · calcular(expresion='(43200 - 130) / 43200 * 100') → {"expresion": "(43200 - 130) / 43200 * 100", "resultado": 99.699074}
+  analista · ubicar_en_tramo(valor=99.699074, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 99.9}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédit…) → {"valor": 99.699074, "tramo": "crédito 10 %"}
+  analista responde: - **Caída no programada**: 2 horas 10 minutos = 130 minutos (calculado como \(2 \times 60 + 10\)) - **Total de minutos en noviembre**: 30 días = 43,200 minutos…
+  supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y los cálculos fueron realizados correctamente por el analista, cumpliendo con las condiciones de…
   sintetizador redacta la respuesta final
-  validación (intento 1): aprobada
+  validación (intento 1): rechazada: Usa corchetes que no son IDs de documentos: [sin fuente]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
+      borrador rechazado: "La disponibilidad del cliente del plan Pyme en noviembre fue del **99.70%** y le corresponde un crédito del **10%** según el SLA. - **Disponibilidad garantizada para el plan Pyme**: 99,9% [05_sla_clientes.pdf#p2]. - **Indisponibilidad máxima al mes**: 43 minutos [05_sla_clientes.pdf#p2]. - **Caída no programada**: 2 h…"
+  sintetizador redacta la respuesta final
+  validación (intento 2): rechazada: Usa corchetes que no son IDs de documentos: [sin fuente]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
+      borrador rechazado: "La disponibilidad del cliente del plan Pyme en noviembre fue de 99.70%, lo que le corresponde un crédito del 10% sobre el valor mensual del plan. - **Disponibilidad garantizada para el plan Pyme**: 99,9% [05_sla_clientes.pdf#p2]. - **Indisponibilidad máxima al mes**: 43 minutos [05_sla_clientes.pdf#p2]. - **Caída no p…"
 Respuesta:
-La disponibilidad del cliente del plan Pyme en noviembre fue de aproximadamente 99.70%. Según el SLA, no le corresponde crédito, ya que su disponibilidad está por encima del compromiso del plan.
+La disponibilidad del cliente del plan Pyme en noviembre fue de 99.70%, lo que le corresponde un crédito del 10% sobre el valor mensual del plan.
 
-- **Caída no programada**: 2 horas y 10 minutos equivalen a 130 minutos [05_sla_clientes.pdf#p2].
-- **Total de minutos en noviembre**: 43,200 minutos.
-- **Minutos de disponibilidad**: 43,200 - 130 = 43,070 minutos.
-- **Disponibilidad mensual**: \(\left(\frac{43,070}{43,200}\right) \times 100 \approx 99.70\%\).
-- **Tramo de crédito**: La disponibilidad de 99.70% está por encima del compromiso del plan del 99.9%, por lo que no corresponde crédito [05_sla_clientes.pdf#p3].
-Ruta: supervisor → investigador → supervisor → analista → supervisor → analista → supervisor → analista → supervisor → sintetizador → validacion · 57.71 s
+- **Disponibilidad garantizada para el plan Pyme**: 99,9% [05_sla_clientes.pdf#p2].
+- **Indisponibilidad máxima al mes**: 43 minutos [05_sla_clientes.pdf#p2].
+- **Caída no programada**: 2 horas 10 minutos = 130 minutos (calculado) [sin fuente].
+- **Total de minutos en noviembre**: 30 días = 43,200 minutos (calculado) [sin fuente].
+- **Disponibilidad mensual**: 99.70% (calculado) [sin fuente].
+- **Tramo de crédito**: La disponibilidad de 99.70% cae en el tramo de **crédito 10%** [05_sla_clientes.pdf#p3].
+
+⚠ Validación automática no superada:
+- Usa corchetes que no son IDs de documentos: [sin fuente]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 28.49 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
-  [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [FALLA] terminó por la síntesis validada
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
   [ok] la respuesta dice 99.7 %
-  [FALLA] la respuesta dice 10 %
+  [ok] la respuesta dice 10 %
   [ok] cita 05_sla_clientes.pdf#p3
 
-=== [corporativo_tramo_25] otro plan y otro tramo de la tabla · 9/11 verificaciones
+=== [corporativo_tramo_25] otro plan y otro tramo de la tabla · 11/11 verificaciones
 Consulta: "Un cliente Corporativo tuvo 9 horas de indisponibilidad en un mes de 30 días. ¿Qué disponibilidad alcanzó y qué porcentaje de crédito recibe?"
-  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones específicas para calcular la disponibilidad y el porcentaje de crédito.
-      instrucción: "Busca en los documentos internos de Nimbus Cloud los datos relacionados con el plan del cliente Corporativo, incluyendo las condiciones de disponibilidad y cré…"
-  investigador · buscar_documentos(consulta='plan del cliente Corporativo, condiciones de disponibilidad, créditos por indisponibilidad, SLA, cálculo de disponibilidad') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Disponibilidad comprometida para el plan Corporativo**: - Disponibilidad mensual: 99,95% - Indisponibilidad máxima al mes: 21 minutos [05_sla_clientes.pdf#…
-  supervisor → analista: Faltan los cálculos de disponibilidad y porcentaje de crédito que debe realizar el analista.
-      instrucción: "Calcula la disponibilidad alcanzada por el cliente, dado que tuvo 9 horas de indisponibilidad en un mes de 30 días. Luego, determina el porcentaje de crédito q…"
-  analista · calcular(expresion='(720 - 9 * 60) / 720 * 100') → {"expresion": "(720 - 9 * 60) / 720 * 100", "resultado": 25}
-  analista · ubicar_en_tramo(valor=99.875, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 99.95}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito …) → {"valor": 99.875, "tramo": "crédito 10 %"}
-  analista · calcular(expresion='21 / 60') → {"expresion": "21 / 60", "resultado": 0.35}
-  analista responde: - **Cálculo de disponibilidad**: - La disponibilidad se calcula como: \((720 - 9 \times 60) / 720 \times 100\). - Resultado: **Disponibilidad alcanzada = 99,87…
-  supervisor → sintetizador: Todos los datos necesarios fueron proporcionados por el investigador y los cálculos fueron realizados correctamente por el analista, cumpliendo con las definic…
+  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones específicas para calcular el porcentaje de crédito.
+      instrucción: "Busca en los documentos internos de Nimbus Cloud los datos relacionados con el plan de un cliente Corporativo, incluyendo las condiciones de disponibilidad y l…"
+  investigador · buscar_documentos(consulta='plan de cliente Corporativo, condiciones de disponibilidad, créditos por horas de indisponibilidad') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador responde: - **Disponibilidad comprometida para el plan Corporativo**: 99,95% **Indisponibilidad máxima al mes**: 21 minutos [05_sla_clientes.pdf#p2] - **Créditos por inc…
+  supervisor → analista: Faltan los cálculos de disponibilidad y el porcentaje de crédito que debe recibir el cliente.
+      instrucción: "Calcula la disponibilidad alcanzada por el cliente que tuvo 9 horas de indisponibilidad en un mes de 30 días. Luego, determina el porcentaje de crédito que rec…"
+  analista · calcular(expresion='30 * 24 * 60') → {"expresion": "30 * 24 * 60", "resultado": 43200}
+  analista · calcular(expresion='9 * 60') → {"expresion": "9 * 60", "resultado": 540}
+  analista · calcular(expresion='(43200 - 540) / 43200 * 100') → {"expresion": "(43200 - 540) / 43200 * 100", "resultado": 98.75}
+  analista · ubicar_en_tramo(valor=98.75, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 99.95}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito 5…) → {"valor": 98.75, "tramo": "crédito 25 %"}
+  analista responde: - **Cálculo de minutos en un mes de 30 días**: \(30 \times 24 \times 60 = 43200\) minutos. - **Cálculo de minutos de indisponibilidad**: \(9 \times 60 = 540\) …
+  supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y los cálculos fueron realizados correctamente por el analista, cumpliendo con las definiciones d…
   sintetizador redacta la respuesta final
   validación (intento 1): aprobada
 Respuesta:
-La disponibilidad alcanzada por el cliente Corporativo es del 99,875% y recibe un crédito del 10%.
+La disponibilidad alcanzada por el cliente Corporativo es del 98.75% y recibe un crédito del 25% sobre el valor mensual del plan.
 
-- Disponibilidad comprometida para el plan Corporativo: 99,95% [05_sla_clientes.pdf#p2].
-- Indisponibilidad máxima permitida: 21 minutos [05_sla_clientes.pdf#p2].
-- Cálculo de disponibilidad: \((720 - 9 \times 60) / 720 \times 100 = 99,875%\).
-- La disponibilidad alcanzada (99,875%) cae en el tramo de crédito del 10% [05_sla_clientes.pdf#p3].
-Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 23.64 s
+- **Disponibilidad comprometida para el plan Corporativo**: 99,95% [05_sla_clientes.pdf#p2].
+- **Indisponibilidad máxima al mes**: 21 minutos [05_sla_clientes.pdf#p2].
+- **Cálculo de minutos en un mes de 30 días**: 43200 minutos (30 días x 24 horas x 60 minutos).
+- **Cálculo de minutos de indisponibilidad**: 540 minutos (9 horas x 60 minutos).
+- **Cálculo de disponibilidad alcanzada**: 98.75% (43200 - 540) / 43200 x 100.
+- **Tramo de crédito correspondiente**: 25% sobre el valor mensual del plan [05_sla_clientes.pdf#p3].
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 24.15 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
-  [FALLA] la respuesta dice 98.75 %
-  [FALLA] la respuesta dice 25 %
+  [ok] la respuesta dice 98.75 %
+  [ok] la respuesta dice 25 %
   [ok] cita 05_sla_clientes.pdf#p3
 
-=== [emprende_tope] excepción del documento: el plan Emprende tiene un tope de crédito · 7/11 verificaciones
+=== [emprende_tope] excepción del documento: el plan Emprende tiene un tope de crédito · 9/11 verificaciones
 Consulta: "Un cliente del plan Emprende tuvo 40 horas de caída en un mes de 31 días. ¿Qué crédito le corresponde?"
   supervisor → investigador: Faltan datos sobre las condiciones específicas del plan Emprende y las reglas de créditos por caídas.
-      instrucción: "Busca en los documentos las condiciones del plan Emprende relacionadas con créditos por caídas, incluyendo las tablas o reglas que apliquen según la severidad …"
-  investigador · buscar_documentos(consulta='condiciones del plan Emprende créditos por caídas severidad duración') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+      instrucción: "Busca en los documentos internos de Nimbus Cloud los datos sobre el plan Emprende, específicamente las condiciones para créditos por caídas, incluyendo las tab…"
+  investigador · buscar_documentos(consulta='plan Emprende condiciones para créditos por caídas') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
   investigador responde: - **Créditos por incumplimiento del SLA para el plan Emprende**: - Si la disponibilidad mensual queda bajo el compromiso del plan, el cliente recibe un crédito…
-  supervisor → investigador: Falta información sobre la severidad de la caída para determinar el crédito correspondiente.
-      instrucción: "Busca en los documentos la severidad de la caída reportada por el cliente del plan Emprende, ya que es necesaria para calcular el crédito correspondiente."
-  investigador · buscar_documentos(consulta='severidad de la caída reportada por el cliente del plan Emprende') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Severidad de la caída reportada por el cliente del plan Emprende**: - No se especifica en los documentos una relación directa entre la severidad de la caíd…
-  supervisor → investigador: Falta la severidad de la caída reportada por el cliente, que es necesaria para calcular el crédito correspondiente.
-      instrucción: "Busca en los documentos la severidad de la caída reportada por el cliente del plan Emprende, ya que es necesaria para calcular el crédito correspondiente. Herr…"
-  investigador · buscar_documentos(consulta='severidad de la caída reportada por el cliente del plan Emprende') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Severidad de la caída reportada por el cliente del plan Emprende**: - No se especifica en los documentos una relación directa entre la severidad de la caíd…
-  supervisor → investigador: Falta la severidad de la caída reportada por el cliente, que es necesaria para calcular el crédito correspondiente.
-      instrucción: "Busca en los documentos la severidad de la caída reportada por el cliente del plan Emprende, ya que es necesaria para calcular el crédito correspondiente. Herr…"
-  investigador · buscar_documentos(consulta='severidad de la caída reportada por el cliente del plan Emprende') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Severidad de la caída reportada por el cliente del plan Emprende**: - No se especifica en los documentos una relación directa entre la severidad de la caíd…
-  supervisor → investigador: Falta la severidad de la caída reportada por el cliente, que es necesaria para calcular el crédito correspondiente.
-      instrucción: "Busca en los documentos la severidad de la caída reportada por el cliente del plan Emprende, ya que es necesaria para calcular el crédito correspondiente. Herr…"
-  investigador · buscar_documentos(consulta='severidad de la caída reportada por el cliente del plan Emprende') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Severidad de la caída reportada por el cliente del plan Emprende**: - No se especifica en los documentos una relación directa entre la severidad de la caíd…
-  supervisor → sintetizador (regla de parada): Se alcanzó el máximo de 5 delegaciones: se sintetiza con lo que hay.
+  supervisor → analista: Faltan los cálculos sobre la disponibilidad mensual y el crédito correspondiente según las horas de caída.
+      instrucción: "Calcula la disponibilidad mensual del plan Emprende considerando que tuvo 40 horas de caída en un mes de 31 días. Luego, determina el crédito que le correspond…"
+  analista · calcular(expresion='31 * 24 * 60') → {"expresion": "31 * 24 * 60", "resultado": 44640}
+  analista · calcular(expresion='40 / 44640 * 100') → {"expresion": "40 / 44640 * 100", "resultado": 0.089606}
+  analista · ubicar_en_tramo(valor=0.089606, tramos=[{'etiqueta': '10 %', 'desde': 99, 'hasta': 100}, {'etiqueta': '25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': '50 %', 'desde': 0, 'hast…) → {"valor": 0.089606, "tramo": "50 %"}
+  analista responde: - **Cálculo de la disponibilidad mensual**: - Total de minutos en un mes de 31 días: \(31 \times 24 \times 60 = 44640\) minutos [05_sla_clientes.pdf#p3]. - Caí…
+  supervisor → analista: El investigador trajo los datos necesarios sobre el plan Emprende y los créditos correspondientes, y el analista realizó los cálculos correctamente. Sin embarg…
+      instrucción: "Revisa el cálculo de la disponibilidad mensual del plan Emprende. Debes calcular la disponibilidad restando los minutos de caída del total de minutos en el mes…"
+  analista · calcular(expresion='31 * 24 * 60') → {"expresion": "31 * 24 * 60", "resultado": 44640}
+  analista · calcular(expresion='40 * 60') → {"expresion": "40 * 60", "resultado": 2400}
+  analista · calcular(expresion='(2400 / 44640) * 100') → {"expresion": "(2400 / 44640) * 100", "resultado": 5.376344}
+  analista · ubicar_en_tramo(valor=5.376344, tramos=[{'etiqueta': '10 %', 'desde': 99, 'hasta': 100}, {'etiqueta': '25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': '50 %', 'desde': 0, 'hast…) → {"valor": 5.376344, "tramo": "50 %"}
+  analista responde: - **Cálculo de la disponibilidad mensual**: - Total de minutos en un mes de 31 días: \(31 \times 24 \times 60 = 44640\) minutos [05_sla_clientes.pdf#p3]. - Caí…
+  supervisor → analista: El investigador trajo los datos necesarios sobre el plan Emprende y los créditos correspondientes. El analista calculó correctamente la disponibilidad y determ…
+      instrucción: "Revisa el cálculo de la disponibilidad mensual del plan Emprende. Debes calcular la disponibilidad restando los minutos de caída del total de minutos en el mes…"
+  analista · calcular(expresion='31 * 24 * 60') → {"expresion": "31 * 24 * 60", "resultado": 44640}
+  analista · calcular(expresion='40 * 60') → {"expresion": "40 * 60", "resultado": 2400}
+  analista · calcular(expresion='(2400 / 44640) * 100') → {"expresion": "(2400 / 44640) * 100", "resultado": 5.376344}
+  analista · ubicar_en_tramo(valor=5.376344, tramos=[{'etiqueta': '10 %', 'desde': 99, 'hasta': 100}, {'etiqueta': '25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': '50 %', 'desde': 0, 'hast…) → {"valor": 5.376344, "tramo": "50 %"}
+  analista responde: - **Cálculo de la disponibilidad mensual**: - Total de minutos en un mes de 31 días: \(31 \times 24 \times 60 = 44640\) minutos [05_sla_clientes.pdf#p3]. - Caí…
+  supervisor → sintetizador (parada forzada): El supervisor repitió una instrucción que el analista ya respondió; otra vuelta no traería nada nuevo, así que se sintetiza con lo que hay. (Razón del supervis…
   sintetizador redacta la respuesta final
   validación (intento 1): aprobada
 Respuesta:
-El cliente del plan Emprende, que tuvo 40 horas de caída en un mes de 31 días, tiene derecho a un crédito del **10 %** sobre el valor mensual del plan.
+El crédito que le corresponde al cliente del plan Emprende por 40 horas de caída en un mes de 31 días es del **10 %**.
 
-- La disponibilidad mensual del plan Emprende es del **99,5 %** y la indisponibilidad máxima permitida es de **3 h 36 min**. [05_sla_clientes.pdf#p2]
-- Dado que 40 horas de caída superan la indisponibilidad máxima permitida, el cliente califica para un crédito. Sin embargo, el crédito máximo que puede recibir es del **10 %**. [05_sla_clientes.pdf#p3]
-- Para obtener el crédito, el cliente debe solicitarlo dentro de los **30 días corridos** siguientes al cierre del mes afectado, mediante un ticket de categoría SLA en el portal. [05_sla_clientes.pdf#p3]
-Ruta: supervisor → investigador → supervisor → investigador → supervisor → investigador → supervisor → investigador → supervisor → investigador → supervisor → sintetizador → validacion · 68.36 s
+- La disponibilidad mensual se calcula como sigue:
+  - Total de minutos en un mes de 31 días: \(31 \times 24 \times 60 = 44640\) minutos [05_sla_clientes.pdf#p3].
+  - Caída de 40 horas en minutos: \(40 \times 60 = 2400\) minutos.
+  - Disponibilidad mensual: \(\frac{2400}{44640} \times 100 = 5.38\%\) [05_sla_clientes.pdf#p3].
+  
+- Según los tramos establecidos para el plan Emprende:
+  - Una disponibilidad de \(5.38\%\) cae en el tramo de **50 %** [05_sla_clientes.pdf#p3].
+  - Sin embargo, los clientes del plan Emprende reciben como máximo un crédito del **10 %** [05_sla_clientes.pdf#p3].
+Ruta: supervisor → investigador → supervisor → analista → supervisor → analista → supervisor → analista → supervisor → sintetizador → validacion · 47.88 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [FALLA] sin llegar al tope de delegaciones
+  [FALLA] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
-  [FALLA] el analista intervino después del investigador
-  [FALLA] el analista usó calcular
+  [ok] el analista intervino después del investigador
+  [ok] el analista usó calcular
   [FALLA] la respuesta dice 94.62 %
   [ok] la respuesta dice 10 %
   [ok] cita 05_sla_clientes.pdf#p3
 
 === [mantenimiento_excluido] condición del documento: el mantenimiento programado no cuenta como caída · 9/10 verificaciones
 Consulta: "En un mes de 30 días, un cliente Pyme tuvo 3 horas de mantenimiento programado avisado con 10 días de anticipación y 35 minutos de caída no programada. ¿Cuál fue su disponibilidad según el SLA y le corresponde crédito?"
-  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones específicas del SLA que se aplican a su caso.
-      instrucción: "Busca en los documentos internos de Nimbus Cloud el plan del cliente Pyme y las condiciones del SLA que se aplican, incluyendo las reglas sobre mantenimiento p…"
+  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones específicas del SLA para calcular la disponibilidad y determinar si corresponde crédito.
+      instrucción: "Busca en los documentos internos de Nimbus Cloud el plan del cliente Pyme y las condiciones del SLA que apliquen, incluyendo cómo se calcula la disponibilidad …"
   investigador · buscar_documentos(consulta='plan del cliente Pyme') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador · buscar_documentos(consulta='condiciones del SLA Pyme') → [{"id": "05_sla_clientes.pdf#p1", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador · buscar_documentos(consulta='condiciones del SLA') → [{"id": "05_sla_clientes.pdf#p1", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador · buscar_documentos(consulta='cálculo de disponibilidad y créditos por caídas no programadas') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
   investigador responde: - **Plan del cliente Pyme**: - Documentos por mes: 10.000 - Rate limit de la API: 20 solicitudes por segundo - Webhooks: Hasta 3 endpoints [01_arquitectura_pla…
-  supervisor → analista: Faltan los cálculos de disponibilidad y la evaluación del crédito según los datos del SLA.
-      instrucción: "Calcula la disponibilidad del cliente Pyme en el mes de 30 días, considerando las 3 horas de mantenimiento programado y los 35 minutos de caída no programada. …"
-  analista · calcular(expresion='30 * 24 * 60') → {"expresion": "30 * 24 * 60", "resultado": 43200}
-  analista · calcular(expresion='3 * 60') → {"expresion": "3 * 60", "resultado": 180}
-  analista · calcular(expresion='35') → {"expresion": "35", "resultado": 35}
-  analista · calcular(expresion='43200 - (180 + 35)') → {"expresion": "43200 - (180 + 35)", "resultado": 42985}
-  analista · calcular(expresion='(42985 / 43200) * 100') → {"expresion": "(42985 / 43200) * 100", "resultado": 99.502315}
+  supervisor → analista: Faltan los datos necesarios para calcular la disponibilidad y determinar si corresponde crédito, ya que no se han proporcionado los minutos totales de indispon…
+      instrucción: "Con los datos del plan del cliente Pyme y las condiciones del SLA, calcula la disponibilidad mensual considerando las 3 horas de mantenimiento programado y los…"
+  analista · calcular(expresion='(30 * 24 * 60) - 180 - 35') → {"expresion": "(30 * 24 * 60) - 180 - 35", "resultado": 42985}
+  analista · calcular(expresion='(30 * 24 * 60) * 0.999') → {"expresion": "(30 * 24 * 60) * 0.999", "resultado": 43156.8}
+  analista · calcular(expresion='(42985 / (30 * 24 * 60)) * 100') → {"expresion": "(42985 / (30 * 24 * 60)) * 100", "resultado": 99.502315}
   analista · ubicar_en_tramo(valor=99.502315, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 100}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito…) → {"valor": 99.502315, "tramo": "crédito 10 %"}
-  analista responde: - **Cálculo de minutos en un mes de 30 días**: \(30 \times 24 \times 60 = 43200\) minutos. - **Cálculo de minutos de mantenimiento programado**: \(3 \times 60 …
-  supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y los cálculos realizados por el analista son coherentes con esos datos.
+  analista responde: - **Cálculo de minutos disponibles**: - Total de minutos en un mes: \(30 \text{ días} \times 24 \text{ horas} \times 60 \text{ minutos} = 43200 \text{ minutos}…
+  supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y los cálculos fueron realizados correctamente por el analista, cumpliendo con las definiciones d…
   sintetizador redacta la respuesta final
   validación (intento 1): aprobada
 Respuesta:
-La disponibilidad del cliente Pyme es del 99.50%, lo que le corresponde un crédito del 10%.
+La disponibilidad del cliente Pyme en el mes analizado es del 99.50%, lo que no cumple con el SLA de 99.9%. Por lo tanto, le corresponde un crédito del 10%.
 
-- **Minutos totales en un mes de 30 días**: 43,200 minutos.
-- **Minutos de mantenimiento programado**: 180 minutos.
-- **Minutos de caída no programada**: 35 minutos.
-- **Minutos totales de indisponibilidad**: 42985 minutos disponibles.
-- **Disponibilidad calculada**: 99.50%.
-- **Tramo de crédito**: Según la disponibilidad, el cliente tiene derecho a un crédito del 10% [05_sla_clientes.pdf#p3].
-Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 27.87 s
+- Total de minutos en un mes: 43200 minutos.
+- Minutos de mantenimiento programado: 180 minutos.
+- Minutos de caída no programada: 35 minutos.
+- Minutos disponibles: 42985 minutos.
+- Disponibilidad calculada: 99.50% [05_sla_clientes.pdf#p2].
+- Disponibilidad comprometida: 99.9% [05_sla_clientes.pdf#p2].
+- Crédito correspondiente: 10% [05_sla_clientes.pdf#p3].
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 30.08 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
@@ -177,34 +177,33 @@ Ruta: supervisor → investigador → supervisor → analista → supervisor →
 === [excedente_pyme] otro documento (cuotas por plan) y un cálculo de cobro · 11/11 verificaciones
 Consulta: "Un cliente del plan Pyme emitió 13.400 documentos este mes. ¿Cuántos documentos exceden su cuota y cuánto se le cobra por el excedente?"
   supervisor → investigador: Faltan datos sobre la cuota del plan Pyme y las condiciones para el cobro del excedente.
-      instrucción: "Busca la cuota de documentos del plan Pyme y las condiciones para el cobro del excedente, incluyendo cualquier tabla o regla que aplique a este caso."
-  investigador · buscar_documentos(consulta='cuota de documentos del plan Pyme y condiciones para el cobro del excedente') → [{"id": "01_arquitectura_plataforma.md#L53-61", "titulo": "Arquitectura de la plataforma …
-  investigador responde: - **Cuota de documentos del plan Pyme**: 10.000 documentos por mes. - **Condiciones para el cobro del excedente**: Los documentos que excedan la cuota mensual …
+      instrucción: "Busca la cuota de documentos permitidos para el plan Pyme y las condiciones para el cobro de documentos excedentes, incluyendo tarifas o cargos aplicables. Ind…"
+  investigador · buscar_documentos(consulta='cuota de documentos permitidos para el plan Pyme') → [{"id": "01_arquitectura_plataforma.md#L53-61", "titulo": "Arquitectura de la plataforma …
+  investigador · buscar_documentos(consulta='condiciones para el cobro de documentos excedentes plan Pyme') → [{"id": "01_arquitectura_plataforma.md#L53-61", "titulo": "Arquitectura de la plataforma …
+  investigador responde: - **Cuota de documentos permitidos para el plan Pyme**: 10.000 documentos por mes. [01_arquitectura_plataforma.md#L53-61] - **Condiciones para el cobro de docu…
   supervisor → analista: Faltan los cálculos sobre cuántos documentos exceden la cuota y cuánto se cobra por el excedente.
-      instrucción: "Calcula cuántos documentos exceden la cuota del plan Pyme, que es de 10.000 documentos, y cuánto se cobra por el excedente de 3.400 documentos a una tarifa de …"
-  analista · calcular(expresion='3400 - 10000') → {"expresion": "3400 - 10000", "resultado": -6600}
-  analista · calcular(expresion='3400 * 0.02') → {"expresion": "3400 * 0.02", "resultado": 68}
-  analista responde: - **Cálculo de documentos que exceden la cuota**: 3.400 - 10.000 = -6.600 documentos. Esto indica que no hay documentos que excedan la cuota del plan Pyme. - *…
-  supervisor → analista: El cálculo del analista es incorrecto porque restó la cuota de documentos del total emitido, lo que resultó en un número negativo. Debe calcular cuántos docume…
-      instrucción: "Revisa el cálculo de documentos que exceden la cuota del plan Pyme. La cuota es de 10.000 documentos y el cliente emitió 13.400 documentos. Calcula cuántos doc…"
+      instrucción: "Calcula cuántos documentos exceden la cuota de 10.000 documentos para el plan Pyme, dado que el cliente emitió 13.400 documentos este mes. Luego, calcula el co…"
   analista · calcular(expresion='13400 - 10000') → {"expresion": "13400 - 10000", "resultado": 3400}
-  analista · calcular(expresion='3400 * 0.02') → {"expresion": "3400 * 0.02", "resultado": 68}
-  analista responde: - **Cálculo de documentos que exceden la cuota**: 13.400 documentos - 10.000 documentos = 3.400 documentos. Esto indica que hay 3.400 documentos que exceden la…
-  supervisor → sintetizador: El investigador trajo correctamente la cuota y las condiciones de cobro, y el analista corrigió su cálculo para reflejar que hay un excedente de 3.400 document…
+  analista · calcular(expresion='(13400 - 10000) * 0.02') → {"expresion": "(13400 - 10000) * 0.02", "resultado": 68}
+  analista responde: - **Documentos excedentes**: 13.400 documentos emitidos - 10.000 documentos permitidos = 3.400 documentos excedentes. - **Costo total por el excedente**: 3.400…
+  supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y los cálculos fueron realizados correctamente por el analista.
   sintetizador redacta la respuesta final
-  validación (intento 1): aprobada
+  validación (intento 1): rechazada: Usa corchetes que no son IDs de documentos: [aporte del analista]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
+      borrador rechazado: "El cliente del plan Pyme ha emitido 3.400 documentos que exceden su cuota, lo que genera un cobro de 68 USD por el excedente. - Cuota de documentos permitidos para el plan Pyme: 10.000 documentos por mes. [01_arquitectura_plataforma.md#L53-61] - Documentos emitidos: 13.400 documentos. - Documentos excedentes: 3.400 do…"
+  sintetizador redacta la respuesta final
+  validación (intento 2): aprobada
 Respuesta:
-El cliente del plan Pyme ha emitido 13.400 documentos, lo que genera un excedente de 3.400 documentos. El cobro por este excedente será de 68 USD.
+El cliente del plan Pyme emitió 3.400 documentos que exceden su cuota, lo que genera un cobro de 68 USD por el excedente.
 
-- **Cuota de documentos del plan Pyme**: 10.000 documentos por mes [01_arquitectura_plataforma.md#L53-61].
-- **Documentos que exceden la cuota**: 13.400 documentos - 10.000 documentos = 3.400 documentos.
-- **Cobro por excedente**: 3.400 documentos * 0,02 USD/documento = 68 USD.
-Ruta: supervisor → investigador → supervisor → analista → supervisor → analista → supervisor → sintetizador → validacion · 23.76 s
+- **Cuota de documentos permitidos para el plan Pyme**: 10.000 documentos por mes. [01_arquitectura_plataforma.md#L53-61]
+- **Documentos excedentes**: 13.400 documentos emitidos - 10.000 documentos permitidos = 3.400 documentos excedentes.
+- **Costo total por el excedente**: 3.400 documentos excedentes * 0,02 USD/documento = 68 USD. [01_arquitectura_plataforma.md#L53-61]
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 18.45 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
@@ -212,254 +211,223 @@ Ruta: supervisor → investigador → supervisor → analista → supervisor →
   [ok] la respuesta dice 68
   [ok] cita 01_arquitectura_plataforma.md#L53-61
 
-=== [rate_limit] tres fuentes: cuotas, catálogo de errores y un cálculo de tasa · 10/11 verificaciones
+=== [rate_limit] tres fuentes: cuotas, catálogo de errores y un cálculo de tasa · 9/11 verificaciones
 Consulta: "Un cliente Pyme envía 1.500 solicitudes por minuto a la API, repartidas de forma pareja. ¿Supera su rate limit? Si lo supera, ¿qué código de error de Nimbus recibe y qué debe hacer?"
-  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones del rate limit para determinar si se supera.
-      instrucción: "Busca en los documentos internos de Nimbus Cloud los detalles sobre el rate limit aplicable a Pymes, incluyendo el número máximo de solicitudes permitidas por …"
-  investigador · buscar_documentos(consulta='rate limit Pymes número máximo de solicitudes permitidas por minuto') → [{"id": "06_codigos_error_api.json#NMB-4291", "titulo": "Catálogo de códigos de error de …
-  investigador responde: - **Rate limit para Pymes**: 20 solicitudes por segundo. [01_arquitectura_plataforma.md#L53-61] - **Condiciones específicas que afectan el límite**: - Si se su…
-  supervisor → analista: Faltan los cálculos sobre si el cliente supera el rate limit y qué hacer en caso de que lo supere.
-      instrucción: "Calcula si 1.500 solicitudes por minuto superan el rate limit de 20 solicitudes por segundo. Si lo superan, indica qué código de error recibe el cliente y qué …"
+  supervisor → investigador: Falta información sobre el plan del cliente y los límites de rate limit establecidos en los documentos.
+      instrucción: "Busca los datos sobre el rate limit para el plan de un cliente Pyme en los documentos de Nimbus Cloud. Incluye la cantidad máxima de solicitudes permitidas por…"
+  investigador · buscar_documentos(consulta='rate limit plan cliente Pyme') → [{"id": "01_arquitectura_plataforma.md#L53-61", "titulo": "Arquitectura de la plataforma …
+  investigador responde: - **Plan Pyme**: - **Rate limit de la API**: 20 solicitudes por segundo. - **Condiciones**: Cuando un cliente supera el rate limit, el API Gateway responde con…
+  supervisor → analista: Falta calcular si las 1.500 solicitudes por minuto superan el rate limit y determinar el código de error y la acción a seguir.
+      instrucción: "Calcula si 1.500 solicitudes por minuto superan el rate limit de 20 solicitudes por segundo para un cliente Pyme. Si lo superan, indica el código de error que …"
   analista · calcular(expresion='1500 * 60') → {"expresion": "1500 * 60", "resultado": 90000}
-  analista · calcular(expresion='20 * 60') → {"expresion": "20 * 60", "resultado": 1200}
-  analista responde: - **Solicitudes por minuto**: 1.500 solicitudes/minuto equivalen a 90.000 solicitudes/hora (calculado como 1.500 * 60). - **Rate limit permitido**: 20 solicitu…
-  supervisor → sintetizador: Todos los datos necesarios están presentes y los cálculos son correctos. La rúbrica se cumple.
+  analista · calcular(expresion='20 * 1') → {"expresion": "20 * 1", "resultado": 20}
+  analista responde: - **Solicitudes por minuto**: 1.500 solicitudes/minuto equivalen a 90.000 solicitudes por minuto (calculado como 1500 * 60). - **Rate limit permitido**: 20 sol…
+  supervisor → sintetizador: El investigador trajo los datos sobre el rate limit y el código de error, y el analista calculó correctamente si se supera el límite y qué hacer. Todos los apo…
   sintetizador redacta la respuesta final
-  validación (intento 1): rechazada: Usa corchetes que no son IDs de documentos: [aporte 2]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
-      borrador rechazado: "Sí, el cliente Pyme supera su rate limit. Recibirá el código de error `429 Too Many Requests` y debe revisar el encabezado `Retry-After` para saber cuándo puede volver a intentar realizar solicitudes. - **Rate limit para Pymes**: 20 solicitudes por segundo, lo que equivale a 1.200 solicitudes por minuto [01_arquitectu…"
-  sintetizador redacta la respuesta final
-  validación (intento 2): aprobada
+  validación (intento 1): aprobada
 Respuesta:
-Sí, el cliente Pyme supera su rate limit. Recibirá el código de error `429 Too Many Requests` y debe revisar el encabezado `Retry-After` para saber cuándo puede volver a intentar realizar solicitudes.
+Sí, el cliente Pyme supera su rate limit. Recibirá el código de error `429 Too Many Requests` y debe esperar el tiempo indicado en el encabezado `Retry-After` antes de realizar nuevas solicitudes.
 
-- **Rate limit para Pymes**: 20 solicitudes por segundo, lo que equivale a 1.200 solicitudes por minuto [01_arquitectura_plataforma.md#L53-61].
-- **Solicitudes realizadas**: 1.500 solicitudes por minuto.
-- **Supera el rate limit**: Sí, 1.500 solicitudes por minuto superan el límite de 1.200 solicitudes por minuto.
-- **Código de error**: `429 Too Many Requests` [06_codigos_error_api.json#NMB-4291].
-- **Acción a tomar**: Revisar el encabezado `Retry-After` proporcionado por el API Gateway [06_codigos_error_api.json#NMB-5040].
-Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 26.4 s
+- **Rate limit de la API**: 20 solicitudes por segundo [01_arquitectura_plataforma.md#L53-61].
+- **Solicitudes por minuto**: 1.500 solicitudes/minuto equivalen a 90.000 solicitudes por minuto (calculado como 1500 * 60).
+- **Comparación**: 90.000 solicitudes por minuto superan el rate limit de 20 solicitudes por segundo (calculado como 20 * 1).
+- **Código de error**: `429 Too Many Requests` [01_arquitectura_plataforma.md#L53-61].
+- **Acción recomendada**: El cliente debe esperar el tiempo indicado en el encabezado `Retry-After` antes de realizar nuevas solicitudes [01_arquitectura_plataforma.md#L53-61].
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 15.3 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
   [FALLA] la respuesta dice 25
   [ok] la respuesta dice 20
-  [ok] menciona NMB-4291
+  [FALLA] menciona NMB-4291
 
 === [dato_inexistente] falta un dato en los documentos: no se inventa · 8/8 verificaciones
 Consulta: "Un cliente Pyme tuvo 99,2 % de disponibilidad en marzo. ¿Cuántos dólares de crédito recibe?"
-  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones específicas para calcular el crédito.
-      instrucción: "Busca en los documentos internos de Nimbus Cloud la información sobre los créditos que se otorgan a los clientes Pyme en función de su disponibilidad. Necesito…"
-  investigador · buscar_documentos(consulta='créditos para clientes Pyme en función de su disponibilidad') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones específicas para calcular el crédito por disponibilidad.
+      instrucción: "Busca en los documentos internos de Nimbus Cloud los datos sobre el plan de créditos por disponibilidad para clientes Pyme. Necesito saber las condiciones que …"
+  investigador · buscar_documentos(consulta='plan de créditos por disponibilidad para clientes Pyme') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
   investigador responde: - **Créditos por incumplimiento de disponibilidad**: - Si la disponibilidad mensual queda bajo el compromiso del plan, el cliente recibe un crédito sobre el va…
-  supervisor → investigador: Faltan los datos del plan del cliente y el monto del plan para calcular el crédito correspondiente.
-      instrucción: "Busca en los documentos internos de Nimbus Cloud el plan específico del cliente Pyme y el monto mensual de su plan. Necesito estos datos para determinar el cré…"
-  investigador · buscar_documentos(consulta='plan específico del cliente Pyme') → [{"id": "05_sla_clientes.pdf#p4", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador · buscar_documentos(consulta='monto mensual del plan Pyme') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Plan específico del cliente Pyme**: - **Plan Pyme**: 99,9 % de disponibilidad mensual (43 min de indisponibilidad máxima al mes). [05_sla_clientes.pdf#p2] …
-  supervisor → sintetizador: Falta el monto mensual del plan Pyme, que es necesario para calcular el crédito correspondiente.
+  supervisor → analista: El investigador ha traído los datos sobre los créditos por disponibilidad y las condiciones del plan Pyme, pero falta el monto de la factura mensual para calcu…
+      instrucción: "Calcula el monto del crédito que recibiría un cliente Pyme con 99,2 % de disponibilidad en marzo, considerando que el crédito es del 10 % sobre el valor mensua…"
+  analista · ubicar_en_tramo(valor=99.2, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 99.9}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito 50 …) → {"valor": 99.2, "tramo": "crédito 10 %"}
+  analista · calcular(expresion='10 / 100') → {"expresion": "10 / 100", "resultado": 0.1}
+  analista responde: - La disponibilidad del cliente es **99,2 %**, lo que corresponde al tramo de **crédito 10 %** según la tabla de créditos por incumplimiento de disponibilidad …
+  supervisor → investigador: Falta el monto de la factura mensual del plan Pyme para calcular el crédito correspondiente.
+      instrucción: "Busca en los documentos internos de Nimbus Cloud el monto de la factura mensual correspondiente al plan Pyme. Necesito este dato para calcular el crédito que r…"
+  investigador · buscar_documentos(consulta='monto de la factura mensual correspondiente al plan Pyme') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador · buscar_documentos(consulta='monto de la factura mensual del plan Pyme') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador · buscar_documentos(consulta='precio del plan Pyme') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador responde: - **Monto de la factura mensual correspondiente al plan Pyme**: No está en los documentos: no se especifica un monto exacto para la factura mensual del plan Py…
+  supervisor → sintetizador: Falta el monto de la factura mensual del plan Pyme, que es necesario para calcular el crédito.
   sintetizador redacta la respuesta final
   validación (intento 1): aprobada
 Respuesta:
-El cliente Pyme, con un 99,2 % de disponibilidad en marzo, no recibe crédito, ya que su disponibilidad está por encima del tramo que permite recibirlo.
+El cliente Pyme con un 99,2 % de disponibilidad en marzo recibe un crédito del 10 % sobre el valor mensual del plan. Sin embargo, no se proporciona el monto de la factura mensual, por lo que no se puede calcular el monto exacto del crédito.
 
-- Según los tramos de créditos por incumplimiento de disponibilidad, el cliente recibe un crédito del **10 %** si la disponibilidad está entre **99,0 % y el compromiso del plan**. [05_sla_clientes.pdf#p3]
-- El compromiso de disponibilidad para el **Plan Pyme** es del **99,9 %**. [05_sla_clientes.pdf#p2]
-- Dado que el 99,2 % está por debajo del compromiso del plan, no se aplica ningún crédito.
-Ruta: supervisor → investigador → supervisor → investigador → supervisor → sintetizador → validacion · 23.28 s
+- La disponibilidad del cliente es **99,2 %**, lo que corresponde al tramo de **crédito 10 %** según la tabla de créditos por incumplimiento de disponibilidad [05_sla_clientes.pdf#p3].
+- El porcentaje de crédito aplicable es **10 %** sobre el valor mensual del plan [05_sla_clientes.pdf#p3].
+- No se especifica un monto exacto para la factura mensual del plan Pyme, por lo que no se puede calcular el monto del crédito [05_sla_clientes.pdf#p3].
+Ruta: supervisor → investigador → supervisor → analista → supervisor → investigador → supervisor → sintetizador → validacion · 27.13 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] la respuesta dice 10 %
   [ok] cita 05_sla_clientes.pdf#p3
 
-=== [soporte_horas_habiles] reglas de horario hábil: plazo de primera respuesta · 7/9 verificaciones
+=== [soporte_horas_habiles] reglas de horario hábil: plazo de primera respuesta · 9/9 verificaciones
 Consulta: "Un cliente Pyme abrió un caso SEV2 el viernes a las 16:00. ¿Hasta qué día y hora tiene Nimbus para darle la primera respuesta según el SLA?"
-  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones del SLA para casos SEV2.
-      instrucción: "Busca en los documentos internos de Nimbus Cloud los datos del SLA aplicable para casos SEV2, incluyendo los tiempos de respuesta y cualquier condición que pue…"
-  investigador · buscar_documentos(consulta='SLA para casos SEV2, tiempos de respuesta, condiciones que afectan el plazo, plan del cliente, excepciones específicas') → [{"id": "05_sla_clientes.pdf#p4", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Tiempos de respuesta para casos SEV2 según el plan del cliente:** - **Corporativo:** 1 hora (24x7) - **Pyme:** 4 horas hábiles - **Emprende:** 1 día hábil …
-  supervisor → analista: Faltan los cálculos para determinar hasta qué día y hora tiene Nimbus para dar la primera respuesta al caso SEV2 del cliente Pyme.
-      instrucción: "Con los datos del SLA para casos SEV2 del plan Pyme, calcula hasta qué día y hora tiene Nimbus para dar la primera respuesta al caso abierto el viernes a las 1…"
-  analista · calcular(expresion='4 * 60') → {"expresion": "4 * 60", "resultado": 240}
-  analista · calcular(expresion='240 / 60') → {"expresion": "240 / 60", "resultado": 4}
-  analista · calcular(expresion='4 * 60') → {"expresion": "4 * 60", "resultado": 240}
-  analista · calcular(expresion='16 + 4') → {"expresion": "16 + 4", "resultado": 20}
-  analista · calcular(expresion='240 / 60') → {"expresion": "240 / 60", "resultado": 4}
-  analista · calcular(expresion='20 + 8') → {"expresion": "20 + 8", "resultado": 28}
-  analista responde [INCOMPLETO]: (El analista agotó sus 10 pasos sin terminar su respuesta.)
-  supervisor → analista: El analista no completó el cálculo del tiempo de respuesta para el caso SEV2.
-      instrucción: "Con los datos del SLA para casos SEV2 del plan Pyme, calcula hasta qué día y hora tiene Nimbus para dar la primera respuesta al caso abierto el viernes a las 1…"
+  supervisor → investigador: Falta información sobre el SLA específico que aplica al caso SEV2 para determinar el tiempo de respuesta.
+      instrucción: "Busca los datos del SLA que se aplican a los casos clasificados como SEV2. Necesito saber el tiempo de respuesta que tiene Nimbus para dar la primera respuesta…"
+  investigador · buscar_documentos(consulta='SLA SEV2 tiempo de respuesta primera respuesta excepciones condiciones especiales') → [{"id": "02_runbook_incidentes.md#L6-15", "titulo": "Runbook de gestión de incidentes › 1…
+  investigador responde: - **Tiempo de respuesta para SEV2**: - **Clientes Corporativo**: 1 hora (24x7) - **Clientes Pyme**: 4 horas hábiles - **Clientes Emprende**: 1 día hábil - **Ex…
+  supervisor → analista: El investigador ya trajo los datos del SLA para SEV2, pero falta calcular hasta qué día y hora tiene Nimbus para dar la primera respuesta.
+      instrucción: "Calcula hasta qué día y hora tiene Nimbus para dar la primera respuesta a un caso SEV2 abierto por un cliente Pyme el viernes a las 16:00, considerando que el …"
   analista · calcular(expresion='4 * 60') → {"expresion": "4 * 60", "resultado": 240}
   analista · calcular(expresion='240 / 60') → {"expresion": "240 / 60", "resultado": 4}
   analista · calcular(expresion='16 + 4') → {"expresion": "16 + 4", "resultado": 20}
-  analista · calcular(expresion='4 * 60') → {"expresion": "4 * 60", "resultado": 240}
-  analista · ubicar_en_tramo(valor=20, tramos=[{'etiqueta': 'horario hábil', 'desde': 9, 'hasta': 18}]) → ERROR ERROR: 20.0 no cae en ningún tramo: revisa los límites (desde inclusive, hasta exclusive).
-  analista · ubicar_en_tramo(valor=20, tramos=[{'etiqueta': 'horario hábil', 'desde': 9, 'hasta': 18}, {'etiqueta': 'fuera de horario hábil', 'desde': 18, 'hasta': 24}, {'etiqueta': 'fuera…) → {"valor": 20.0, "tramo": "fuera de horario hábil"}
-  analista responde [INCOMPLETO]: (El analista agotó sus 10 pasos sin terminar su respuesta.)
-  supervisor → analista: El analista no completó el cálculo del tiempo de respuesta para el caso SEV2, por lo que falta información.
-      instrucción: "Con los datos del SLA para casos SEV2 del plan Pyme, completa el cálculo hasta qué día y hora tiene Nimbus para dar la primera respuesta al caso abierto el vie…"
-  analista · calcular(expresion='4 * 60') → {"expresion": "4 * 60", "resultado": 240}
-  analista · calcular(expresion='60 * 24') → {"expresion": "60 * 24", "resultado": 1440}
-  analista · calcular(expresion='240 / 60') → {"expresion": "240 / 60", "resultado": 4}
-  analista · calcular(expresion='4 + 16') → {"expresion": "4 + 16", "resultado": 20}
-  analista · ubicar_en_tramo(valor=20, tramos=[{'etiqueta': 'viernes', 'desde': 0, 'hasta': 24}, {'etiqueta': 'sábado', 'desde': 0, 'hasta': 24}, {'etiqueta': 'domingo', 'desde': 0, 'hasta…) → ERROR ERROR: 20.0 cae en varios tramos (viernes, sábado, domingo, lunes, martes, miércoles, jue…
-  analista · ubicar_en_tramo(valor=20, tramos=[{'etiqueta': 'viernes', 'desde': 16, 'hasta': 24}, {'etiqueta': 'sábado', 'desde': 0, 'hasta': 24}, {'etiqueta': 'domingo', 'desde': 0, 'hast…) → ERROR ERROR: 20.0 cae en varios tramos (viernes, sábado, domingo, lunes, martes, miércoles, jue…
-  analista · ubicar_en_tramo(valor=20, tramos=[{'etiqueta': 'viernes', 'desde': 0, 'hasta': 16}, {'etiqueta': 'sábado', 'desde': 0, 'hasta': 24}, {'etiqueta': 'domingo', 'desde': 0, 'hasta…) → ERROR ERROR: 20.0 cae en varios tramos (sábado, domingo, lunes, martes, miércoles, jueves): los…
-  analista responde [INCOMPLETO]: (El analista agotó sus 10 pasos sin terminar su respuesta.)
-  supervisor → analista: El analista no ha completado su cálculo sobre el tiempo de respuesta para el caso SEV2, por lo que falta información para finalizar la consulta.
-      instrucción: "Completa el cálculo para determinar hasta qué día y hora tiene Nimbus para dar la primera respuesta al caso abierto el viernes a las 16:00, usando el tiempo de…"
-  analista · calcular(expresion='4 * 60') → {"expresion": "4 * 60", "resultado": 240}
-  analista · calcular(expresion='240 / 60') → {"expresion": "240 / 60", "resultado": 4}
-  analista · calcular(expresion='240 / 60 / 8') → {"expresion": "240 / 60 / 8", "resultado": 0.5}
-  analista · calcular(expresion='4 + 0.5') → {"expresion": "4 + 0.5", "resultado": 4.5}
-  analista · calcular(expresion='4.5 * 8') → {"expresion": "4.5 * 8", "resultado": 36}
-  analista · calcular(expresion='36 / 24') → {"expresion": "36 / 24", "resultado": 1.5}
-  analista · calcular(expresion='36 % 24') → {"expresion": "36 % 24", "resultado": 12}
-  analista responde [INCOMPLETO]: (El analista agotó sus 10 pasos sin terminar su respuesta.)
-  supervisor → sintetizador (regla de parada): Se alcanzó el máximo de 5 delegaciones: se sintetiza con lo que hay.
+  analista · calcular(expresion='18 - 16') → {"expresion": "18 - 16", "resultado": 2}
+  analista · calcular(expresion='20 - 9') → {"expresion": "20 - 9", "resultado": 11}
+  analista · calcular(expresion='11 + 9') → {"expresion": "11 + 9", "resultado": 20}
+  analista · calcular(expresion='20 - 18') → {"expresion": "20 - 18", "resultado": 2}
+  analista responde: - El tiempo de respuesta para un caso SEV2 de un cliente Pyme es de **4 horas hábiles** [02_runbook_incidentes.md#L6-15]. - El horario hábil es de **9:00 a 18:…
+  supervisor → sintetizador: Todos los datos necesarios están presentes y los cálculos son coherentes con la información del SLA.
   sintetizador redacta la respuesta final
   validación (intento 1): aprobada
 Respuesta:
-Nimbus tiene hasta el lunes a las 12:00 para dar la primera respuesta al caso SEV2 abierto por el cliente Pyme.
+Nimbus tiene hasta el **lunes a las 11:00** para dar la primera respuesta al caso SEV2.
 
-- El caso se abrió el viernes a las 16:00.
-- Según el SLA para casos SEV2 de clientes Pyme, el tiempo de respuesta es de 4 horas hábiles [05_sla_clientes.pdf#p4].
-- Las horas hábiles se consideran de lunes a viernes, excluyendo fines de semana y festivos.
-- Desde el viernes a las 16:00, las 4 horas hábiles se completan el lunes a las 12:00.
-Ruta: supervisor → investigador → supervisor → analista → supervisor → analista → supervisor → analista → supervisor → analista → supervisor → sintetizador → validacion · 50.44 s
+- El tiempo de respuesta para un caso SEV2 de un cliente Pyme es de **4 horas hábiles** [02_runbook_incidentes.md#L6-15].
+- El horario hábil es de **9:00 a 18:00** de lunes a viernes [05_sla_clientes.pdf#p4].
+- El caso se abrió el **viernes a las 16:00**.
+- Desde las **16:00** hasta las **18:00** hay **2 horas hábiles** disponibles.
+- Se requieren **4 horas hábiles** en total, por lo que faltan **2 horas hábiles** adicionales que se tomarán el siguiente día hábil, que es el **lunes**. Desde las **9:00** del lunes, sumamos las **2 horas** restantes, resultando en **11:00**.
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 24.42 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [FALLA] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
-  [FALLA] la respuesta dice 11
+  [ok] la respuesta dice 11
   [ok] cita 05_sla_clientes.pdf#p4
   [ok] menciona lunes
 
-=== [c_corporativo_cumple] control: caída chica que no baja del compromiso · 10/10 verificaciones
+=== [c_corporativo_cumple] control: caída chica que no baja del compromiso · 9/10 verificaciones
 Consulta: "Un cliente Corporativo tuvo 15 minutos de caída en un mes de 31 días. ¿Qué disponibilidad tuvo y le corresponde crédito?"
   supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones específicas para determinar la disponibilidad y si corresponde crédito.
-      instrucción: "Busca los datos sobre el plan del cliente Corporativo, incluyendo las condiciones de disponibilidad y créditos por caídas. Asegúrate de incluir detalles sobre …"
-  investigador · buscar_documentos(consulta='plan del cliente Corporativo, condiciones de disponibilidad, créditos por caídas, SLA') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Plan del cliente Corporativo**: - Disponibilidad mensual comprometida: **99,95%** - Indisponibilidad máxima al mes: **21 minutos** [05_sla_clientes.pdf#p2]…
+      instrucción: "Busca en los documentos el plan del cliente Corporativo, las condiciones de disponibilidad y créditos aplicables en caso de caídas. Asegúrate de incluir la def…"
+  investigador · buscar_documentos(consulta='plan del cliente Corporativo') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador · buscar_documentos(consulta='condiciones de disponibilidad') → [{"id": "05_sla_clientes.pdf#p2", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador · buscar_documentos(consulta='créditos aplicables en caso de caídas') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador responde: - **Plan del cliente Corporativo**: - Disponibilidad mensual: 99,95% - Indisponibilidad máxima al mes: 21 minutos [05_sla_clientes.pdf#p2]. - **Definición de d…
   supervisor → analista: Faltan los cálculos de disponibilidad y la verificación de si corresponde crédito.
-      instrucción: "Calcula la disponibilidad del cliente Corporativo para el mes de 31 días con 15 minutos de caída. Determina si la disponibilidad está por debajo del 99,95% y s…"
+      instrucción: "Calcula la disponibilidad mensual del cliente Corporativo teniendo en cuenta que tuvo 15 minutos de caída en un mes de 31 días. Determina si la disponibilidad …"
   analista · calcular(expresion='31 * 24 * 60') → {"expresion": "31 * 24 * 60", "resultado": 44640}
-  analista · calcular(expresion='15 / 60 * 100') → {"expresion": "15 / 60 * 100", "resultado": 25}
-  analista · calcular(expresion='(44640 - 15) / 44640 * 100') → {"expresion": "(44640 - 15) / 44640 * 100", "resultado": 99.966398}
-  analista · ubicar_en_tramo(valor=99.966398, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 99.95}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédi…) → ERROR ERROR: 99.966398 no cae en ningún tramo: revisa los límites (desde inclusive, hasta exclu…
-  analista responde: - **Cálculo de minutos en un mes de 31 días**: - \( 31 \text{ días} \times 24 \text{ horas/día} \times 60 \text{ minutos/hora} = 44640 \text{ minutos} \). - **…
-  supervisor → sintetizador: Todos los datos necesarios fueron proporcionados por el investigador y los cálculos realizados por el analista son coherentes con esos datos.
+  analista · calcular(expresion='15 / (31 * 24 * 60) * 100') → {"expresion": "15 / (31 * 24 * 60) * 100", "resultado": 0.033602}
+  analista · ubicar_en_tramo(valor=99.95, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 99.95}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito 5…) → ERROR ERROR: 99.95 no cae en ningún tramo: revisa los límites (desde inclusive, hasta exclusive…
+  analista · ubicar_en_tramo(valor=99.75, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 99.95}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito 5…) → {"valor": 99.75, "tramo": "crédito 10 %"}
+  analista responde: - **Cálculo de minutos del mes**: - \( 31 \text{ días} \times 24 \text{ horas/día} \times 60 \text{ minutos/hora} = 44640 \text{ minutos} \). - **Cálculo de di…
+  supervisor → sintetizador: Todos los datos necesarios fueron proporcionados por el investigador y el analista realizó los cálculos correctamente, cumpliendo con las definiciones y condic…
   sintetizador redacta la respuesta final
-  validación (intento 1): rechazada: Usa corchetes que no son IDs de documentos: [analista]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
-      borrador rechazado: "La disponibilidad del cliente Corporativo fue de **99.97%** y no le corresponde crédito. - La disponibilidad mensual comprometida es del **99,95%** [05_sla_clientes.pdf#p2]. - La indisponibilidad máxima al mes es de **21 minutos** [05_sla_clientes.pdf#p2]. - El cálculo de minutos en un mes de 31 días es de **44,640 mi…"
+  validación (intento 1): rechazada: Usa corchetes que no son IDs de documentos: [calculado por analista]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita. | Estas cifras no salen de la consulta, de los documentos ni de las herramientas del analista: 99.9664. Usa solo cifras de los aportes o pide al anal…
+      borrador rechazado: "La disponibilidad del cliente Corporativo fue de 99.9664%, lo que está por encima del compromiso del plan de 99.95%. Por lo tanto, **no le corresponde crédito**. - **Disponibilidad mensual**: 99.9664% [calculado por analista]. - **Indisponibilidad**: 15 minutos en un mes de 31 días, lo que equivale a 44640 minutos en …"
   sintetizador redacta la respuesta final
   validación (intento 2): aprobada
 Respuesta:
-La disponibilidad del cliente Corporativo fue de **99.97%** y no le corresponde crédito.
+La disponibilidad del cliente Corporativo es de 99,95% y no le corresponde crédito.
 
-- Disponibilidad mensual comprometida: **99,95%** [05_sla_clientes.pdf#p2].
-- Indisponibilidad máxima al mes: **21 minutos** [05_sla_clientes.pdf#p2].
-- Tiempo de caída registrado: **15 minutos**.
-- Cálculo de disponibilidad: \( \frac{44640 \text{ minutos} - 15 \text{ minutos}}{44640 \text{ minutos}} \times 100 = 99.966398\% \) (aproximado a **99.97%**).
-- La disponibilidad de **99.97%** está por encima del compromiso del plan, por lo que no corresponde crédito [05_sla_clientes.pdf#p3].
-Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 32.66 s
+- **Disponibilidad mensual**: 99,95% [05_sla_clientes.pdf#p2].
+- **Indisponibilidad máxima al mes**: 21 minutos [05_sla_clientes.pdf#p2].
+- **Minutos de caída**: 15 minutos.
+- **Comparación**: La disponibilidad de 99,95% está por encima de la disponibilidad mensual calculada de 99,95%, por lo que no se aplica crédito [05_sla_clientes.pdf#p3].
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 27.57 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
-  [ok] la respuesta dice 99.97 %
+  [FALLA] la respuesta dice 99.97 %
   [ok] cita 05_sla_clientes.pdf#p2
 
 === [c_pyme_tramo_50] control: tramo más bajo de la tabla · 9/11 verificaciones
 Consulta: "Un cliente Pyme tuvo 50 horas de caída no programada en un mes de 30 días. ¿Qué disponibilidad alcanzó y qué crédito recibe?"
   supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones específicas para calcular la disponibilidad y el crédito.
-      instrucción: "Busca en los documentos internos de Nimbus Cloud el plan del cliente Pyme y las condiciones que aplican para calcular la disponibilidad y el crédito por caída …"
+      instrucción: "Busca en los documentos internos de Nimbus Cloud el plan del cliente Pyme, así como las condiciones que aplican para calcular la disponibilidad y el crédito po…"
   investigador · buscar_documentos(consulta='plan del cliente Pyme') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador · buscar_documentos(consulta='disponibilidad y crédito por caída no programada Pyme') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador · buscar_documentos(consulta='SLA Pyme') → [{"id": "05_sla_clientes.pdf#p1", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Plan del cliente Pyme**: - Disponibilidad mensual: 99,9% - Indisponibilidad máxima al mes: 43 minutos [05_sla_clientes.pdf#p2]. - **Condiciones para calcul…
+  investigador · buscar_documentos(consulta='condiciones para calcular la disponibilidad') → [{"id": "05_sla_clientes.pdf#p2", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador · buscar_documentos(consulta='crédito por caída no programada') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador responde: - **Plan del cliente Pyme**: - Disponibilidad mensual: 99,9% - Indisponibilidad máxima al mes: 43 minutos [05_sla_clientes.pdf#p2]. - **Definición de disponibi…
   supervisor → analista: Faltan los cálculos de disponibilidad y crédito que debe realizar el analista.
-      instrucción: "Calcula la disponibilidad del cliente Pyme con 50 horas de caída no programada en un mes de 30 días. Luego, determina el crédito que le corresponde según el tr…"
+      instrucción: "Calcula la disponibilidad mensual del cliente Pyme con 50 horas de caída no programada en un mes de 30 días. Luego, determina el crédito que recibe según las c…"
   analista · calcular(expresion='30 * 24 * 60') → {"expresion": "30 * 24 * 60", "resultado": 43200}
-  analista · calcular(expresion='50 / (30 * 24 * 60) * 100') → {"expresion": "50 / (30 * 24 * 60) * 100", "resultado": 0.115741}
-  analista · ubicar_en_tramo(valor=0.115741, tramos=[{'etiqueta': 'crédito 50 %', 'desde': 0, 'hasta': 95}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito 10…) → {"valor": 0.115741, "tramo": "crédito 50 %"}
-  analista responde: - **Cálculo de minutos en un mes de 30 días**: - \(30 \text{ días} \times 24 \text{ horas/día} \times 60 \text{ minutos/hora} = 43200 \text{ minutos}\). - **Cá…
-  supervisor → sintetizador: Todos los datos necesarios fueron proporcionados por el investigador y los cálculos realizados por el analista son coherentes con esos datos.
+  analista · calcular(expresion='43200 - 50') → {"expresion": "43200 - 50", "resultado": 43150}
+  analista · calcular(expresion='(43150 / 43200) * 100') → {"expresion": "(43150 / 43200) * 100", "resultado": 99.884259}
+  analista · ubicar_en_tramo(valor=99.884259, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 99.9}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédit…) → {"valor": 99.884259, "tramo": "crédito 10 %"}
+  analista responde: - **Cálculo de minutos del mes**: 30 días * 24 horas/día * 60 minutos/hora = 43,200 minutos. - **Cálculo de minutos disponibles**: 43,200 minutos - 50 minutos …
+  supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y los cálculos fueron realizados correctamente por el analista, cumpliendo con las definiciones y…
   sintetizador redacta la respuesta final
-  validación (intento 1): rechazada: Usa corchetes que no son IDs de documentos: [Aporte 2]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
-      borrador rechazado: "El cliente Pyme alcanzó una disponibilidad del **0.12%** y tiene derecho a un crédito del **50%** sobre el valor mensual del plan debido a la indisponibilidad. - La disponibilidad se calcula como \( \frac{50 \text{ minutos de caída}}{43200 \text{ minutos}} \times 100 = 0.12\% \) [Aporte 2]. - La disponibilidad mensual…"
+  validación (intento 1): rechazada: Usa corchetes que no son IDs de documentos: [cálculo del analista], [aporte del usuario]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
+      borrador rechazado: "La disponibilidad alcanzada por el cliente Pyme es del 99.88% y recibe un crédito del 10% sobre el valor mensual del plan. - Disponibilidad mensual calculada: 99.88% [cálculo del analista]. - Indisponibilidad máxima permitida: 43 minutos [05_sla_clientes.pdf#p2]. - Caída no programada: 50 horas (3,000 minutos) [aporte…"
   sintetizador redacta la respuesta final
-  validación (intento 2): rechazada: Usa corchetes que no son IDs de documentos: [Aporte 2]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita. | Estas cifras no salen de la consulta, de los documentos ni de las herramientas del analista: 99,88. Usa solo cifras de los aportes o pide al analista que las cal…
-      borrador rechazado: "El cliente Pyme tuvo una disponibilidad mensual de **99,88%** y tiene derecho a un crédito del **50%** sobre el valor mensual del plan debido a la indisponibilidad. - **Cálculo de minutos en un mes de 30 días**: - Total de minutos en el mes: 43200 minutos [Aporte 2]. - **Cálculo de disponibilidad**: - Disponibilidad: …"
+  validación (intento 2): aprobada
 Respuesta:
-El cliente Pyme tuvo una disponibilidad mensual de **99,88%** y tiene derecho a un crédito del **50%** sobre el valor mensual del plan debido a la indisponibilidad.
+La disponibilidad alcanzada por el cliente Pyme es del 99.88% y recibe un crédito del 10% sobre el valor mensual del plan.
 
-- **Cálculo de minutos en un mes de 30 días**: 
-  - Total de minutos en el mes: 43200 minutos [Aporte 2].
-  
-- **Cálculo de disponibilidad**:
-  - Disponibilidad: \( \frac{50 \text{ minutos de caída}}{43200 \text{ minutos}} \times 100 = 0.115741\% \) [Aporte 2].
-  
-- **Tramo de disponibilidad**:
-  - La disponibilidad de \(0.115741\%\) cae en el tramo de **crédito 50%** (menos de 95%) [05_sla_clientes.pdf#p3].
-
-⚠ Validación automática no superada:
-- Usa corchetes que no son IDs de documentos: [Aporte 2]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
-- Estas cifras no salen de la consulta, de los documentos ni de las herramientas del analista: 99,88. Usa solo cifras de los aportes o pide al analista que las calcule.
-Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 33.7 s
-  [ok] sin excepciones
-  [ok] delegó primero al investigador
-  [ok] el investigador usó sus herramientas
-  [FALLA] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
-  [ok] a lo más 5 delegaciones
-  [ok] el analista intervino después del investigador
-  [ok] el analista usó calcular
-  [FALLA] la respuesta dice 93.06 %
-  [ok] la respuesta dice 50 %
-  [ok] cita 05_sla_clientes.pdf#p3
-
-=== [c_excedente_emprende] control: excedente en otro plan · 11/11 verificaciones
-Consulta: "Un cliente Emprende emitió 1.250 documentos en el mes. ¿Cuántos exceden su cuota y cuánto paga por ellos?"
-  supervisor → investigador: Faltan datos sobre la cuota del plan del cliente Emprende y las tarifas aplicables por excedentes.
-      instrucción: "Busca la cuota de documentos del plan del cliente Emprende y las tarifas aplicables por documentos excedentes. Incluye la fuente de cada dato."
-  investigador · buscar_documentos(consulta='cuota de documentos del plan del cliente Emprende') → [{"id": "01_arquitectura_plataforma.md#L53-61", "titulo": "Arquitectura de la plataforma …
-  investigador · buscar_documentos(consulta='tarifas aplicables por documentos excedentes del plan Emprende') → [{"id": "01_arquitectura_plataforma.md#L53-61", "titulo": "Arquitectura de la plataforma …
-  investigador responde: - **Cuota de documentos del plan Emprende**: 500 documentos por mes. [01_arquitectura_plataforma.md#L53-61] - **Tarifas aplicables por documentos excedentes**:…
-  supervisor → analista: Faltan los cálculos sobre cuántos documentos exceden la cuota y cuánto paga el cliente por ellos.
-      instrucción: "Calcula cuántos documentos exceden la cuota de 500 documentos del plan Emprende, dado que el cliente emitió 1.250 documentos en el mes. Luego, calcula cuánto p…"
-  analista · calcular(expresion='1250 - 500') → {"expresion": "1250 - 500", "resultado": 750}
-  analista · calcular(expresion='(1250 - 500) * 0.02') → {"expresion": "(1250 - 500) * 0.02", "resultado": 15}
-  analista responde: - Documentos excedentes: 1.250 documentos emitidos - 500 documentos de cuota = **750 documentos** excedentes. - Pago por documentos excedentes: 750 documentos …
-  supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y los cálculos fueron realizados correctamente por el analista.
-  sintetizador redacta la respuesta final
-  validación (intento 1): aprobada
-Respuesta:
-El cliente Emprende emitió 1.250 documentos, de los cuales 750 exceden su cuota. El pago por estos documentos excedentes es de 15 USD.
-
-- Cuota de documentos del plan Emprende: 500 documentos por mes [01_arquitectura_plataforma.md#L53-61].
-- Documentos excedentes: 750 documentos.
-- Pago por documentos excedentes: 15 USD.
-Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 15.68 s
+- **Disponibilidad mensual**: 99.884259% [05_sla_clientes.pdf#p2].
+- **Tramo de crédito**: La disponibilidad del 99.884259% cae en el tramo de "crédito 10%" (desde 99,0% hasta 99,9%) [05_sla_clientes.pdf#p3].
+- **Indisponibilidad máxima al mes**: 43 minutos [05_sla_clientes.pdf#p2].
+- **Caída no programada**: 50 horas (3,000 minutos) [05_sla_clientes.pdf#p2].
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 27.07 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
+  [ok] a lo más 5 delegaciones
+  [ok] el analista intervino después del investigador
+  [ok] el analista usó calcular
+  [FALLA] la respuesta dice 93.06 %
+  [FALLA] la respuesta dice 50 %
+  [ok] cita 05_sla_clientes.pdf#p3
+
+=== [c_excedente_emprende] control: excedente en otro plan · 11/11 verificaciones
+Consulta: "Un cliente Emprende emitió 1.250 documentos en el mes. ¿Cuántos exceden su cuota y cuánto paga por ellos?"
+  supervisor → investigador: Faltan datos sobre la cuota del plan del cliente Emprende y las tarifas aplicables por exceder dicha cuota.
+      instrucción: "Busca la cuota de documentos del plan del cliente Emprende y las tarifas aplicables por exceder esa cuota. Asegúrate de incluir la fuente de cada dato."
+  investigador · buscar_documentos(consulta='cuota de documentos del plan Emprende y tarifas por exceder cuota') → [{"id": "01_arquitectura_plataforma.md#L53-61", "titulo": "Arquitectura de la plataforma …
+  investigador responde: - **Cuota de documentos del plan Emprende**: 500 documentos por mes. **Fuente**: [01_arquitectura_plataforma.md#L53-61]. - **Tarifa por exceder la cuota**: 0,0…
+  supervisor → analista: Faltan los cálculos sobre cuántos documentos exceden la cuota y cuánto paga el cliente por ellos.
+      instrucción: "Calcula cuántos documentos exceden la cuota de 500 documentos del plan Emprende, dado que el cliente emitió 1.250 documentos en el mes. Luego, calcula cuánto p…"
+  analista · calcular(expresion='1250 - 500') → {"expresion": "1250 - 500", "resultado": 750}
+  analista · calcular(expresion='(1250 - 500) * 0.02') → {"expresion": "(1250 - 500) * 0.02", "resultado": 15}
+  analista responde: - **Documentos que exceden la cuota**: 1.250 documentos emitidos - 500 documentos de cuota = 750 documentos adicionales. - **Pago por documentos adicionales**:…
+  supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y los cálculos fueron realizados correctamente por el analista.
+  sintetizador redacta la respuesta final
+  validación (intento 1): aprobada
+Respuesta:
+El cliente Emprende emitió 1.250 documentos, de los cuales 750 exceden su cuota. Por estos documentos adicionales, deberá pagar 15 USD.
+
+- Cuota de documentos del plan Emprende: 500 documentos por mes [01_arquitectura_plataforma.md#L53-61].
+- Documentos que exceden la cuota: 750 documentos adicionales.
+- Tarifa por exceder la cuota: 0,02 USD por documento adicional [01_arquitectura_plataforma.md#L53-61].
+- Pago por documentos adicionales: 15 USD.
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 14.86 s
+  [ok] sin excepciones
+  [ok] delegó primero al investigador
+  [ok] el investigador usó sus herramientas
+  [ok] terminó por la síntesis validada
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
@@ -469,31 +437,33 @@ Ruta: supervisor → investigador → supervisor → analista → supervisor →
 
 === [c_rate_corporativo] control: tasa por segundo con decimales y código de error · 11/11 verificaciones
 Consulta: "Un cliente Corporativo envía 7.000 solicitudes por minuto de forma pareja. ¿Cuántas solicitudes por segundo son, supera su rate limit y qué código de error de Nimbus recibiría?"
-  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones del rate limit.
-      instrucción: "Busca en los documentos internos de Nimbus Cloud los detalles sobre el plan de un cliente Corporativo, específicamente las condiciones del rate limit, incluyen…"
-  investigador · buscar_documentos(consulta='plan cliente Corporativo rate limit condiciones solicitudes por segundo') → [{"id": "06_codigos_error_api.json#NMB-4291", "titulo": "Catálogo de códigos de error de …
-  investigador · buscar_documentos(consulta='códigos de error rate limit') → [{"id": "06_codigos_error_api.json#NMB-4291", "titulo": "Catálogo de códigos de error de …
-  investigador responde: - **Condiciones del rate limit para el plan Corporativo**: - Número máximo de solicitudes permitidas: **100 solicitudes por segundo**. - Documentos por mes: **…
-  supervisor → analista: Faltan cálculos sobre la conversión de solicitudes por minuto a solicitudes por segundo y si supera el rate limit.
-      instrucción: "Convierte 7.000 solicitudes por minuto a solicitudes por segundo y determina si supera el rate limit de 100 solicitudes por segundo. Si supera, indica que el c…"
+  supervisor → investigador: Faltan datos sobre el plan del cliente y el rate limit correspondiente para determinar si supera el límite y qué código de error recibiría.
+      instrucción: "Busca en los documentos internos de Nimbus Cloud el plan correspondiente al cliente Corporativo y su rate limit. También verifica qué código de error se aplica…"
+  investigador · buscar_documentos(consulta='plan correspondiente al cliente Corporativo y su rate limit') → [{"id": "01_arquitectura_plataforma.md#L53-61", "titulo": "Arquitectura de la plataforma …
+  investigador · buscar_documentos(consulta='código de error si se supera el rate limit') → [{"id": "06_codigos_error_api.json#NMB-4291", "titulo": "Catálogo de códigos de error de …
+  investigador responde: - **Plan correspondiente al cliente Corporativo:** - Documentos por mes: Ilimitado - Rate limit de la API: 100 solicitudes por segundo - Webhooks: Hasta 20 end…
+  supervisor → analista: Faltan los cálculos sobre cuántas solicitudes por segundo son y si supera el rate limit.
+      instrucción: "Calcula cuántas solicitudes por segundo son 7.000 solicitudes por minuto y determina si supera el rate limit de 100 solicitudes por segundo. También, verifica …"
   analista · calcular(expresion='7000 / 60') → {"expresion": "7000 / 60", "resultado": 116.666667}
-  analista · ubicar_en_tramo(valor=116.66666666666667, tramos=[{'etiqueta': 'rate limit 100 solicitudes por segundo', 'desde': 0, 'hasta': 100}]) → ERROR ERROR: 116.66666666666667 no cae en ningún tramo: revisa los límites (desde inclusive, ha…
-  analista responde: - **Conversión de solicitudes por minuto a solicitudes por segundo**: - Fórmula: \( \text{solicitudes por segundo} = \frac{\text{solicitudes por minuto}}{60} \…
-  supervisor → sintetizador: Todos los datos necesarios fueron proporcionados por el investigador y los cálculos fueron realizados correctamente por el analista, cumpliendo con la rúbrica.
+  analista · ubicar_en_tramo(valor=116.666667, tramos=[{'etiqueta': 'rate limit 100 solicitudes por segundo', 'desde': 100, 'hasta': 101}]) → ERROR ERROR: 116.666667 no cae en ningún tramo: revisa los límites (desde inclusive, hasta excl…
+  analista · ubicar_en_tramo(valor=100, tramos=[{'etiqueta': 'rate limit 100 solicitudes por segundo', 'desde': 100, 'hasta': 101}]) → {"valor": 100.0, "tramo": "rate limit 100 solicitudes por segundo"}
+  analista responde: - **Cálculo de solicitudes por segundo:** - Fórmula: \( \text{solicitudes por segundo} = \frac{7000 \text{ solicitudes}}{60 \text{ segundos}} \) - Resultado: 1…
+  supervisor → sintetizador: Todos los datos necesarios fueron proporcionados por el investigador y el analista, y no hay contradicciones entre sus aportes.
   sintetizador redacta la respuesta final
   validación (intento 1): aprobada
 Respuesta:
-El cliente Corporativo envía 116.67 solicitudes por segundo, lo que supera su rate limit. Recibiría el código de error **NMB-4291**.
+El cliente Corporativo envía 116.67 solicitudes por segundo, lo que supera su rate limit de 100 solicitudes por segundo. Recibiría el código de error NMB-4291 (HTTP 429).
 
-- El cálculo de solicitudes por segundo es: \( \frac{7000}{60} = 116.67 \) solicitudes por segundo.
-- El límite de solicitudes para el plan Corporativo es de 100 solicitudes por segundo [01_arquitectura_plataforma.md#L53-61].
-- Al superar el rate limit, el API Gateway responde con el código de error **NMB-4291 (HTTP 429)** [06_codigos_error_api.json#NMB-4291].
-Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 20.14 s
+- **Solicitudes por segundo:** 116.67 solicitudes por segundo.
+- **Rate limit:** 100 solicitudes por segundo.
+- **Superación del rate limit:** Sí, 116.67 solicitudes por segundo supera el límite.
+- **Código de error:** NMB-4291 (HTTP 429) por superar el límite de solicitudes por segundo del plan contratado [06_codigos_error_api.json#NMB-4291].
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 19.56 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
@@ -501,65 +471,39 @@ Ruta: supervisor → investigador → supervisor → analista → supervisor →
   [ok] la respuesta dice 100
   [ok] menciona NMB-4291
 
-=== [c_mantenimiento_emergencia] control: el mantenimiento de emergencia sí cuenta como caída · 10/11 verificaciones
+=== [c_mantenimiento_emergencia] control: el mantenimiento de emergencia sí cuenta como caída · 11/11 verificaciones
 Consulta: "En un mes de 30 días, un cliente Pyme tuvo 2 horas de mantenimiento de emergencia para corregir una vulnerabilidad crítica y ninguna otra caída. ¿Qué disponibilidad tuvo según el SLA y qué crédito le corresponde?"
-  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones del SLA para calcular la disponibilidad y el crédito correspondiente.
-      instrucción: "Busca los datos del SLA del plan correspondiente al cliente Pyme, incluyendo las condiciones para la disponibilidad y los créditos por tiempo de inactividad. A…"
-  investigador · buscar_documentos(consulta='SLA del plan correspondiente al cliente Pyme, condiciones para la disponibilidad, créditos por tiempo de inactividad, mantenimiento de emergencia, ex…) → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Disponibilidad comprometida para el plan Pyme**: 99,9% **Indisponibilidad máxima al mes**: 43 minutos [05_sla_clientes.pdf#p2]. - **Créditos por incumplimi…
-  supervisor → analista: El investigador ha traído los datos necesarios sobre el SLA del plan Pyme, incluyendo disponibilidad, créditos y condiciones. Ahora se requiere calcular la dis…
-      instrucción: "Calcula la disponibilidad del cliente Pyme en un mes de 30 días considerando las 2 horas de mantenimiento de emergencia. Luego, determina el crédito que le cor…"
-  analista · calcular(expresion='30 * 24 * 60') → {"expresion": "30 * 24 * 60", "resultado": 43200}
-  analista · calcular(expresion='2 * 60') → {"expresion": "2 * 60", "resultado": 120}
-  analista · calcular(expresion='43200 - 120') → {"expresion": "43200 - 120", "resultado": 43080}
-  analista · calcular(expresion='(43 * 60)') → {"expresion": "(43 * 60)", "resultado": 2580}
-  analista · calcular(expresion='(43080 - 2580) / 43080 * 100') → {"expresion": "(43080 - 2580) / 43080 * 100", "resultado": 94.011142}
-  analista · ubicar_en_tramo(valor=94.011142, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 100}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito…) → {"valor": 94.011142, "tramo": "crédito 50 %"}
-  analista responde [INCOMPLETO]: (El analista agotó sus 10 pasos sin terminar su respuesta.)
-  supervisor → analista: El analista no completó su cálculo de disponibilidad y crédito correspondiente.
-      instrucción: "Revisa y completa el cálculo de la disponibilidad del cliente Pyme en un mes de 30 días, considerando las 2 horas de mantenimiento de emergencia. Luego, determ…"
-  analista · calcular(expresion='30 * 24 * 60') → {"expresion": "30 * 24 * 60", "resultado": 43200}
-  analista · calcular(expresion='2 * 60') → {"expresion": "2 * 60", "resultado": 120}
-  analista · calcular(expresion='43200 - 120') → {"expresion": "43200 - 120", "resultado": 43080}
-  analista · calcular(expresion='43 * 60') → {"expresion": "43 * 60", "resultado": 2580}
-  analista · calcular(expresion='43080 / 43200 * 100') → {"expresion": "43080 / 43200 * 100", "resultado": 99.722222}
-  analista · ubicar_en_tramo(valor=99.99907407407407, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 100}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': …) → {"valor": 99.99907407407407, "tramo": "crédito 10 %"}
-  analista · ubicar_en_tramo(valor=43, tramos=[{'etiqueta': 'indisponibilidad máxima', 'desde': 0, 'hasta': 43}, {'etiqueta': 'indisponibilidad excesiva', 'desde': 43, 'hasta': None}]) → {"valor": 43.0, "tramo": "indisponibilidad excesiva"}
-  analista responde: - **Cálculo de minutos en un mes de 30 días**: \(30 \text{ días} \times 24 \text{ horas/día} \times 60 \text{ minutos/hora} = 43200 \text{ minutos}\) [05_sla_c…
-  supervisor → analista: El analista no completó su respuesta inicial y no se verificó si los cálculos son correctos según los datos del investigador.
-      instrucción: "Revisa y completa el cálculo de la disponibilidad del cliente Pyme en un mes de 30 días, considerando las 2 horas de mantenimiento de emergencia. Asegúrate de …"
-  analista · calcular(expresion='30 * 24 * 60') → {"expresion": "30 * 24 * 60", "resultado": 43200}
-  analista · calcular(expresion='2 * 60') → {"expresion": "2 * 60", "resultado": 120}
-  analista · calcular(expresion='(43200 - 120) / 43200 * 100') → {"expresion": "(43200 - 120) / 43200 * 100", "resultado": 99.722222}
-  analista · ubicar_en_tramo(valor=99.722222, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 100}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito…) → {"valor": 99.722222, "tramo": "crédito 10 %"}
-  analista · calcular(expresion='43') → {"expresion": "43", "resultado": 43}
-  analista responde: - **Cálculo de minutos en un mes de 30 días**: \(30 \text{ días} \times 24 \text{ horas/día} \times 60 \text{ minutos/hora} = 43200 \text{ minutos}\) [05_sla_c…
-  supervisor → analista: El analista completó los cálculos de disponibilidad y crédito, pero la conclusión sobre la indisponibilidad máxima no es correcta, ya que 43 minutos no se cons…
-      instrucción: "Revisa la conclusión sobre la indisponibilidad. La indisponibilidad máxima permitida es de 43 minutos, por lo que no se considera excesiva. Asegúrate de que la…"
+  supervisor → investigador: Faltan datos sobre el SLA específico del cliente Pyme, como el porcentaje de disponibilidad y las condiciones para créditos por caídas o mantenimientos.
+      instrucción: "Busca los datos del SLA para el plan de un cliente Pyme, incluyendo el porcentaje de disponibilidad y las condiciones para créditos en caso de mantenimiento de…"
+  investigador · buscar_documentos(consulta='SLA para el plan de un cliente Pyme') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador · buscar_documentos(consulta='porcentaje de disponibilidad para clientes Pyme') → [{"id": "05_sla_clientes.pdf#p2", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador · buscar_documentos(consulta='créditos por mantenimiento de emergencia para clientes Pyme') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador responde: - **Porcentaje de disponibilidad para el plan Pyme**: 99,9% [05_sla_clientes.pdf#p2]. - **Indisponibilidad máxima al mes para el plan Pyme**: 43 minutos [05_sl…
+  supervisor → analista: Faltan los cálculos de disponibilidad y el crédito correspondiente que debe realizar el analista.
+      instrucción: "Calcula la disponibilidad del cliente en un mes de 30 días considerando que tuvo 2 horas de mantenimiento de emergencia. Usa el porcentaje de disponibilidad de…"
   analista · calcular(expresion='30 * 24 * 60') → {"expresion": "30 * 24 * 60", "resultado": 43200}
   analista · calcular(expresion='2 * 60') → {"expresion": "2 * 60", "resultado": 120}
   analista · calcular(expresion='43200 - 120') → {"expresion": "43200 - 120", "resultado": 43080}
   analista · calcular(expresion='(43080 / 43200) * 100') → {"expresion": "(43080 / 43200) * 100", "resultado": 99.722222}
-  analista · ubicar_en_tramo(valor=99.722222, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 100}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito…) → {"valor": 99.722222, "tramo": "crédito 10 %"}
-  analista · calcular(expresion='43 - 43') → {"expresion": "43 - 43", "resultado": 0}
-  analista responde: - **Cálculo de minutos en un mes de 30 días**: \(30 \text{ días} \times 24 \text{ horas/día} \times 60 \text{ minutos/hora} = 43200 \text{ minutos}\) [05_sla_c…
-  supervisor → sintetizador (regla de parada): Se alcanzó el máximo de 5 delegaciones: se sintetiza con lo que hay.
+  analista · ubicar_en_tramo(valor=99.722222, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 99.9}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédit…) → {"valor": 99.722222, "tramo": "crédito 10 %"}
+  analista responde: - **Cálculo de minutos en un mes de 30 días**: \(30 \text{ días} \times 24 \text{ horas/día} \times 60 \text{ minutos/hora} = 43200 \text{ minutos}\). - **Cálc…
+  supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y los cálculos fueron realizados correctamente por el analista, cumpliendo con las definiciones d…
   sintetizador redacta la respuesta final
   validación (intento 1): aprobada
 Respuesta:
-La disponibilidad del cliente Pyme fue de 99.72% y le corresponde un crédito del 10% por incumplimiento.
+La disponibilidad del cliente Pyme fue del **99.72%** y le corresponde un crédito del **10%** sobre el valor mensual del plan.
 
-- **Disponibilidad comprometida para el plan Pyme**: 99.9% [05_sla_clientes.pdf#p2].
-- **Indisponibilidad máxima al mes**: 43 minutos [05_sla_clientes.pdf#p2].
-- **Indisponibilidad registrada**: 120 minutos por mantenimiento de emergencia [05_sla_clientes.pdf#p3].
-- **Cálculo de disponibilidad real**: 43080 minutos de 43200 minutos totales, resultando en 99.72% [05_sla_clientes.pdf#p2].
-- **Tramo de crédito correspondiente**: 10% por disponibilidad entre 99.0% y 100% [05_sla_clientes.pdf#p3].
-Ruta: supervisor → investigador → supervisor → analista → supervisor → analista → supervisor → analista → supervisor → analista → supervisor → sintetizador → validacion · 67.72 s
+- Porcentaje de disponibilidad para el plan Pyme: 99,9% [05_sla_clientes.pdf#p2].
+- Indisponibilidad máxima al mes para el plan Pyme: 43 minutos [05_sla_clientes.pdf#p2].
+- Indisponibilidad por mantenimiento de emergencia: 120 minutos [05_sla_clientes.pdf#p3].
+- Cálculo de minutos de disponibilidad: 43080 minutos.
+- Cálculo de porcentaje de disponibilidad: 99.72% (que cae en el tramo de crédito del 10%) [05_sla_clientes.pdf#p2].
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 25.31 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [FALLA] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
@@ -570,35 +514,36 @@ Ruta: supervisor → investigador → supervisor → analista → supervisor →
 === [c_webhooks] control: límites de webhooks y código de error · 11/11 verificaciones
 Consulta: "Un cliente Pyme quiere registrar 5 endpoints de webhooks. ¿Cuántos endpoints más de los permitidos por su plan está pidiendo? Y si fuera del plan Emprende, ¿qué código de error recibiría?"
   supervisor → investigador: Faltan datos sobre el plan actual del cliente Pyme y las condiciones específicas del plan Emprende.
-      instrucción: "Busca los datos sobre el plan de la Pyme, específicamente cuántos endpoints de webhooks están permitidos. También busca las condiciones del plan Emprende y qué…"
+      instrucción: "Busca los datos sobre el plan de la Pyme, específicamente cuántos endpoints de webhooks permite. También busca las condiciones del plan Emprende y el código de…"
   investigador · buscar_documentos(consulta='plan de la Pyme endpoints de webhooks permitidos') → [{"id": "06_codigos_error_api.json#NMB-4030", "titulo": "Catálogo de códigos de error de …
   investigador · buscar_documentos(consulta='condiciones del plan Emprende') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
   investigador · buscar_documentos(consulta='código de error al registrar más endpoints de los permitidos') → [{"id": "06_codigos_error_api.json#NMB-4030", "titulo": "Catálogo de códigos de error de …
-  investigador responde: - **Plan de la Pyme**: - Permite hasta **3 endpoints de webhooks**. [01_arquitectura_plataforma.md#L53-61] - **Condiciones del plan Emprende**: - No incluye ac…
-  supervisor → analista: Faltan los cálculos sobre cuántos endpoints más está pidiendo el cliente y la comparación con los permitidos por su plan.
-      instrucción: "Con los datos del plan de la Pyme que permite hasta 3 endpoints de webhooks y el cliente que quiere registrar 5, calcula cuántos endpoints más está pidiendo el…"
+  investigador responde: - **Plan de la Pyme**: - Permite hasta **3 endpoints de webhooks**. [01_arquitectura_plataforma.md#L53-61] - **Condiciones del plan Emprende**: - **No incluye …
+  supervisor → analista: Faltan los cálculos sobre cuántos endpoints más está pidiendo el cliente y la comparación con el límite del plan.
+      instrucción: "Calcula cuántos endpoints más de los permitidos por el plan de la Pyme está pidiendo el cliente (5 endpoints solicitados - 3 permitidos). También, verifica el …"
   analista · calcular(expresion='5 - 3') → {"expresion": "5 - 3", "resultado": 2}
-  analista · ubicar_en_tramo(valor=5, tramos=[{'etiqueta': 'plan Emprende', 'desde': 0, 'hasta': 3}, {'etiqueta': 'plan Pyme', 'desde': 3, 'hasta': None}]) → {"valor": 5.0, "tramo": "plan Pyme"}
-  analista · ubicar_en_tramo(valor=3, tramos=[{'etiqueta': 'plan Emprende', 'desde': 0, 'hasta': 3}, {'etiqueta': 'plan Pyme', 'desde': 3, 'hasta': None}]) → {"valor": 3.0, "tramo": "plan Pyme"}
-  analista responde: - El cliente está pidiendo **2 endpoints más** de los permitidos bajo el plan de la Pyme. (Cálculo: 5 - 3 = 2) - El cliente se encuentra en el **tramo del plan…
+  analista · ubicar_en_tramo(valor=5, tramos=[{'etiqueta': 'plan Emprende', 'desde': 0, 'hasta': 3}, {'etiqueta': 'plan Pyme', 'desde': 3, 'hasta': 20}]) → {"valor": 5.0, "tramo": "plan Pyme"}
+  analista · ubicar_en_tramo(valor=3, tramos=[{'etiqueta': 'plan Emprende', 'desde': 0, 'hasta': 3}, {'etiqueta': 'plan Pyme', 'desde': 3, 'hasta': 20}]) → {"valor": 3.0, "tramo": "plan Pyme"}
+  analista responde: - El cliente está pidiendo **2 endpoints más** de los permitidos por el plan de la Pyme (5 solicitados - 3 permitidos). - Si el cliente estuviera en el **plan …
   supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y los cálculos fueron realizados correctamente por el analista, cumpliendo con la rúbrica.
   sintetizador redacta la respuesta final
-  validación (intento 1): rechazada: Usa corchetes que no son IDs de documentos: [5 - 3 = 2]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
-      borrador rechazado: "El cliente Pyme está pidiendo 2 endpoints más de los permitidos por su plan. Si estuviera en el plan Emprende, recibiría el código de error NMB-4030. - El plan de la Pyme permite hasta 3 endpoints de webhooks [01_arquitectura_plataforma.md#L53-61]. - El cliente está pidiendo 5 endpoints, lo que significa que está exce…"
+  validación (intento 1): rechazada: Usa corchetes que no son IDs de documentos: [analista]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
+      borrador rechazado: "El cliente Pyme está pidiendo 2 endpoints más de los permitidos por su plan. Si estuviera en el plan Emprende, recibiría el código de error NMB-4030. - El plan de la Pyme permite hasta **3 endpoints de webhooks** [01_arquitectura_plataforma.md#L53-61]. - El cliente está solicitando **5 endpoints**, lo que significa qu…"
   sintetizador redacta la respuesta final
   validación (intento 2): aprobada
 Respuesta:
-El cliente Pyme está pidiendo 2 endpoints más de los permitidos por su plan. Si estuviera en el plan Emprende, recibiría el código de error NMB-4030.
+El cliente Pyme está pidiendo 2 endpoints más de los permitidos por su plan. Si estuviera en el plan Emprende, recibiría el código de error NMB-4030 al intentar registrar webhooks.
 
 - El plan de la Pyme permite hasta 3 endpoints de webhooks [01_arquitectura_plataforma.md#L53-61].
-- El cliente está intentando registrar 5 endpoints, lo que excede el límite permitido en 2 [01_arquitectura_plataforma.md#L53-61].
-- El plan Emprende no incluye acceso a webhooks, por lo que el código de error al intentar registrar más endpoints sería NMB-4030 [06_codigos_error_api.json#NMB-4030].
-Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 25.49 s
+- El cliente está solicitando 5 endpoints, lo que significa que está pidiendo 2 más de los permitidos (5 solicitados - 3 permitidos).
+- El plan Emprende no incluye webhooks [01_arquitectura_plataforma.md#L53-61].
+- Al intentar registrar webhooks en el plan Emprende, el cliente recibiría el código de error NMB-4030 (HTTP 403) [06_codigos_error_api.json#NMB-4030].
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 21.15 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
@@ -608,31 +553,30 @@ Ruta: supervisor → investigador → supervisor → analista → supervisor →
 
 === [c_retencion] control: plazos de almacenamiento y un porcentaje · 11/11 verificaciones
 Consulta: "¿Cuántos días pasan los PDF en la clase de almacenamiento estándar de S3 antes de moverse a Glacier, y qué porcentaje del plazo total de conservación (en días, años de 365) representa ese período?"
-  supervisor → investigador: Faltan datos sobre el plazo de conservación de los PDF en la clase de almacenamiento estándar de S3 y el plazo total de conservación.
+  supervisor → investigador: Faltan datos sobre el plazo de conservación de los PDF en la clase de almacenamiento estándar de S3 y el total de conservación.
       instrucción: "Busca en los documentos internos de Nimbus Cloud el plazo de conservación de los PDF en la clase de almacenamiento estándar de S3 y el plazo total de conservac…"
   investigador · buscar_documentos(consulta='plazo de conservación de los PDF en la clase de almacenamiento estándar de S3') → [{"id": "01_arquitectura_plataforma.md#L34-39", "titulo": "Arquitectura de la plataforma …
-  investigador responde: - Los PDF y XML se guardan en S3 durante **7 años**, que es el plazo legal de conservación tributaria más largo de los tres países. Después de **90 días**, los…
-  supervisor → analista: Faltan los cálculos sobre el porcentaje que representa el período de 90 días respecto al plazo total de conservación de 7 años.
-      instrucción: "Calcula el porcentaje que representan los 90 días de conservación de los PDF en la clase de almacenamiento estándar de S3 respecto al plazo total de conservaci…"
-  analista · calcular(expresion='7 * 365') → {"expresion": "7 * 365", "resultado": 2555}
-  analista · calcular(expresion='(90 / (7 * 365)) * 100') → {"expresion": "(90 / (7 * 365)) * 100", "resultado": 3.522505}
-  analista responde: - El plazo total de conservación de 7 años en días es: \( 7 \times 365 = 2555 \) días. - El porcentaje que representan los 90 días de conservación respecto al …
+  investigador · buscar_documentos(consulta='plazo total de conservación en días o años para PDF en almacenamiento estándar antes de moverse a Glacier') → [{"id": "01_arquitectura_plataforma.md#L34-39", "titulo": "Arquitectura de la plataforma …
+  investigador responde: - **Plazo de conservación de los PDF en la clase de almacenamiento estándar de S3:** Los PDF y XML se guardan en S3 durante **7 años**, que es el plazo legal d…
+  supervisor → analista: Faltan los cálculos del porcentaje que representa el período de 90 días respecto al plazo total de conservación de 2,555 días.
+      instrucción: "Calcula el porcentaje que representa el período de 90 días en almacenamiento estándar respecto al plazo total de conservación de 2,555 días."
+  analista · calcular(expresion='(90 / 2555) * 100') → {"expresion": "(90 / 2555) * 100", "resultado": 3.522505}
+  analista responde: - **Cálculo del porcentaje que representa el período de 90 días en almacenamiento estándar respecto al plazo total de conservación de 2,555 días:** - Fórmula: …
   supervisor → sintetizador: Todos los datos necesarios fueron proporcionados por el investigador y los cálculos fueron realizados correctamente por el analista, cumpliendo con la rúbrica.
   sintetizador redacta la respuesta final
   validación (intento 1): aprobada
 Respuesta:
 Los PDF pasan **90 días** en la clase de almacenamiento estándar de S3 antes de moverse a Glacier, lo que representa aproximadamente **3.52%** del plazo total de conservación.
 
-- Los PDF y XML se guardan en S3 durante **7 años** ([01_arquitectura_plataforma.md#L34-39]).
-- Después de **90 días**, los objetos pasan a la clase de almacenamiento Glacier Instant Retrieval ([01_arquitectura_plataforma.md#L34-39]).
-- El plazo total de conservación de 7 años en días es: \( 7 \times 365 = 2555 \) días.
-- El porcentaje que representan los 90 días de conservación respecto al plazo total es: \( \left( \frac{90}{2555} \right) \times 100 \approx 3.52\% \).
-Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 15.86 s
+- Plazo de conservación de los PDF en S3: **7 años** (2,555 días) [01_arquitectura_plataforma.md#L34-39].
+- Período en almacenamiento estándar antes de moverse a Glacier: **90 días** [01_arquitectura_plataforma.md#L34-39].
+- Cálculo del porcentaje: \((90 \text{ días} / 2,555 \text{ días}) \times 100 \approx 3.52%\).
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion · 15.75 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [ok] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
@@ -640,49 +584,54 @@ Ruta: supervisor → investigador → supervisor → analista → supervisor →
   [ok] la respuesta dice 3.52 %
   [ok] cita 01_arquitectura_plataforma.md#L34-39
 
-=== [c_exclusion_sii] control: exclusión del SLA (caída de la autoridad tributaria) · 7/10 verificaciones
+=== [c_exclusion_sii] control: exclusión del SLA (caída de la autoridad tributaria) · 8/10 verificaciones
 Consulta: "En un mes de 30 días, un cliente Corporativo tuvo 2 horas sin poder emitir porque el SII estuvo caído, y aparte 10 minutos de errores 5xx en la API de Nimbus. ¿Qué disponibilidad cuenta para el SLA y le corresponde crédito?"
-  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones del SLA para calcular la disponibilidad y el crédito correspondiente.
-      instrucción: "Busca los datos del plan del cliente Corporativo, las condiciones del SLA aplicables, y cómo se calculan los créditos por tiempo de inactividad. Incluye la fue…"
+  supervisor → investigador: Faltan datos sobre el plan del cliente y las condiciones específicas del SLA para calcular la disponibilidad y el crédito correspondiente.
+      instrucción: "Busca en los documentos internos de Nimbus Cloud el plan del cliente Corporativo, las condiciones del SLA aplicables a este plan, y cualquier información sobre…"
   investigador · buscar_documentos(consulta='plan del cliente Corporativo') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador · buscar_documentos(consulta='condiciones del SLA aplicables') → [{"id": "05_sla_clientes.pdf#p1", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador · buscar_documentos(consulta='cálculo de créditos por tiempo de inactividad') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
-  investigador responde: - **Plan del cliente Corporativo**: - Documentos por mes: Ilimitado - Rate limit de la API: 100 solicitudes por segundo - Webhooks: Hasta 20 endpoints - [Fuent…
-  supervisor → analista: Faltan los cálculos de disponibilidad y crédito que debe realizar el analista.
-      instrucción: "Calcula la disponibilidad del cliente Corporativo para el mes de 30 días, considerando 2 horas de inactividad por el SII y 10 minutos de errores 5xx en la API.…"
+  investigador · buscar_documentos(consulta='condiciones del SLA para el plan Corporativo') → [{"id": "05_sla_clientes.pdf#p3", "titulo": "Acuerdo de Nivel de Servicio (SLA) de Nimbus…
+  investigador · buscar_documentos(consulta='créditos por tiempo de inactividad, caídas del SII, errores 5xx en la API') → [{"id": "06_codigos_error_api.json#NMB-5000", "titulo": "Catálogo de códigos de error de …
+  investigador responde: - **Plan del cliente Corporativo**: - Disponibilidad mensual: 99,95% - Indisponibilidad máxima al mes: 21 minutos - Documentos por mes: Ilimitado - Rate limit …
+  supervisor → analista: Faltan los cálculos de disponibilidad y la evaluación del crédito correspondiente.
+      instrucción: "Calcula la disponibilidad del cliente Corporativo para el mes considerando 30 días, 2 horas de caída del SII (que no cuentan como indisponibilidad) y 10 minuto…"
   analista · calcular(expresion='30 * 24 * 60') → {"expresion": "30 * 24 * 60", "resultado": 43200}
-  analista · calcular(expresion='2 * 60 + 10') → {"expresion": "2 * 60 + 10", "resultado": 130}
-  analista · calcular(expresion='43200 - 130') → {"expresion": "43200 - 130", "resultado": 43070}
+  analista · calcular(expresion='2 * 60') → {"expresion": "2 * 60", "resultado": 120}
+  analista · calcular(expresion='10') → {"expresion": "10", "resultado": 10}
+  analista · calcular(expresion='43200 - 120 - 10') → {"expresion": "43200 - 120 - 10", "resultado": 43070}
   analista · calcular(expresion='(43070 / 43200) * 100') → {"expresion": "(43070 / 43200) * 100", "resultado": 99.699074}
   analista · ubicar_en_tramo(valor=99.699074, tramos=[{'etiqueta': 'crédito 10 %', 'desde': 99, 'hasta': 100}, {'etiqueta': 'crédito 25 %', 'desde': 95, 'hasta': 99}, {'etiqueta': 'crédito…) → {"valor": 99.699074, "tramo": "crédito 10 %"}
-  analista responde: - **Cálculo de minutos en un mes de 30 días**: \(30 \text{ días} \times 24 \text{ horas/día} \times 60 \text{ minutos/hora} = 43200 \text{ minutos}\). - **Cálc…
-  supervisor → sintetizador: Todos los datos necesarios fueron proporcionados por el investigador y los cálculos realizados por el analista son coherentes con esos datos.
+  analista responde: - **Cálculo de minutos en un mes**: \(30 \text{ días} \times 24 \text{ horas} \times 60 \text{ minutos} = 43200 \text{ minutos}\). - **Cálculo de minutos de ca…
+  supervisor → sintetizador: Todos los datos necesarios fueron traídos por el investigador y el analista realizó los cálculos correctamente. No hay contradicciones ni falta de información.
   sintetizador redacta la respuesta final
   validación (intento 1): rechazada: Usa corchetes que no son IDs de documentos: [Aporte 2]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
-      borrador rechazado: "La disponibilidad del cliente Corporativo para el SLA es del **99.70%**, lo que le corresponde un **crédito del 10%** sobre el valor mensual del plan. - **Cálculo de minutos en un mes de 30 días**: 43200 minutos [Aporte 2]. - **Cálculo de tiempo de inactividad**: 130 minutos [Aporte 2]. - **Cálculo de disponibilidad**…"
+      borrador rechazado: "La disponibilidad del cliente Corporativo para el SLA es de **99.70%** y le corresponde un crédito del **10%**. - La disponibilidad se calcula considerando 120 minutos de caída del SII (que no se cuentan como indisponibilidad) y 10 minutos de errores 5xx en la API. - Total de minutos en un mes: \(43200\) minutos [Apor…"
   sintetizador redacta la respuesta final
   validación (intento 2): rechazada: Usa corchetes que no son IDs de documentos: [Aporte 2]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
-      borrador rechazado: "La disponibilidad del cliente Corporativo para el SLA es de **99.70%**, lo que le corresponde un **crédito del 10%** sobre el valor mensual del plan. - **Cálculo de minutos en un mes de 30 días**: 43200 minutos [05_sla_clientes.pdf#p2]. - **Cálculo de tiempo de inactividad**: 130 minutos [Aporte 2]. - **Cálculo de dis…"
+      borrador rechazado: "La disponibilidad del cliente Corporativo para el SLA es del **99.70%** y le corresponde un crédito del **10%**. - Disponibilidad mensual del cliente: 99,95% [05_sla_clientes.pdf#p4]. - Indisponibilidad máxima al mes: 21 minutos [05_sla_clientes.pdf#p4]. - Tiempo total en un mes: 43,200 minutos [Aporte 2]. - Tiempo de…"
 Respuesta:
-La disponibilidad del cliente Corporativo para el SLA es de **99.70%**, lo que le corresponde un **crédito del 10%** sobre el valor mensual del plan.
+La disponibilidad del cliente Corporativo para el SLA es del **99.70%** y le corresponde un crédito del **10%**.
 
-- **Cálculo de minutos en un mes de 30 días**: 43200 minutos [05_sla_clientes.pdf#p2].
-- **Cálculo de tiempo de inactividad**: 130 minutos [Aporte 2].
-- **Cálculo de disponibilidad**: 43070 minutos de disponibilidad [Aporte 2].
-- **Tramo de crédito correspondiente**: Con una disponibilidad de 99.70%, el cliente cae en el tramo de crédito del 10% [05_sla_clientes.pdf#p3].
+- Disponibilidad mensual del cliente: 99,95% [05_sla_clientes.pdf#p4].
+- Indisponibilidad máxima al mes: 21 minutos [05_sla_clientes.pdf#p4].
+- Tiempo total en un mes: 43,200 minutos [Aporte 2].
+- Tiempo de caída del SII: 120 minutos [Aporte 2].
+- Tiempo de errores 5xx en la API: 10 minutos [Aporte 2].
+- Cálculo de minutos de indisponibilidad: 43,200 minutos - 120 minutos - 10 minutos = 43,070 minutos [Aporte 2].
+- Cálculo de disponibilidad: (43,070 minutos / 43,200 minutos) × 100 = 99.70% [Aporte 2].
+- Tramo de crédito: La disponibilidad de 99.70% cae en el tramo de crédito del 10% [05_sla_clientes.pdf#p2].
 
 ⚠ Validación automática no superada:
 - Usa corchetes que no son IDs de documentos: [Aporte 2]. Los corchetes son solo para citas como [archivo#ubicación]; los cálculos no llevan cita.
-Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 33.49 s
+Ruta: supervisor → investigador → supervisor → analista → supervisor → sintetizador → validacion → sintetizador → validacion · 32.75 s
   [ok] sin excepciones
   [ok] delegó primero al investigador
   [ok] el investigador usó sus herramientas
   [FALLA] terminó por la síntesis validada
-  [ok] sin llegar al tope de delegaciones
+  [ok] sin parada forzada (tope, repetición o salida inválida)
   [ok] a lo más 5 delegaciones
   [ok] el analista intervino después del investigador
   [ok] el analista usó calcular
   [FALLA] la respuesta dice 99.98 %
-  [FALLA] cita 05_sla_clientes.pdf#p4
+  [ok] cita 05_sla_clientes.pdf#p4
 
-TOTAL: 151/168 verificaciones · 7/16 escenarios completos
+TOTAL: 157/168 verificaciones · 9/16 escenarios completos

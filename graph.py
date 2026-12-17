@@ -26,6 +26,7 @@ from langgraph.graph.state import CompiledStateGraph
 from pydantic import BaseModel, Field
 
 from agents.analyst_agent import crear_nodo_analista
+from agents.especialista import formatear_argumentos
 from agents.research_agent import crear_nodo_investigador
 from agents.supervisor import crear_nodo_supervisor, enrutar_desde_supervisor
 from agents.synthesizer import crear_nodo_sintetizador
@@ -118,14 +119,14 @@ def formatear_traza(ejecucion: Ejecucion, detalle: int = 160) -> str:
     for nodo in ejecucion.ruta:
         if nodo == "supervisor":
             d = next(decisiones)
-            marca = " (regla de parada)" if d["forzada"] else ""
+            marca = " (parada forzada)" if d["forzada"] else ""
             lineas.append(f"  supervisor → {d['siguiente']}{marca}: {_recortar(d['razon'], detalle)}")
             if d["instruccion"]:
                 lineas.append(f'      instrucción: "{_recortar(d["instruccion"], detalle)}"')
         elif nodo not in ("sintetizador", "validacion"):  # cualquier especialista
             a = next(aportes)
             for c in a["llamadas"]:
-                args = ", ".join(f"{k}={v!r}" for k, v in c["argumentos"].items())
+                args = formatear_argumentos(c)
                 estado = "ERROR " if c["error"] else ""
                 lineas.append(f"  {nodo} · {c['herramienta']}({_recortar(args, detalle)}) → {estado}{_recortar(c['resultado'], 90)}")
             fin = "" if a["completo"] else " [INCOMPLETO]"

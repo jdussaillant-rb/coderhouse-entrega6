@@ -229,7 +229,7 @@ def verificar(escenario: Escenario, ejecucion: Ejecucion, max_delegaciones: int)
         ("delegó primero al investigador", investigador == 1),
         ("el investigador usó sus herramientas", bool(ejecucion.herramientas("investigador"))),
         ("terminó por la síntesis validada", ruta[-2:] == ["sintetizador", "validacion"] and ejecucion.validada),
-        ("sin llegar al tope de delegaciones", not any(d["forzada"] for d in ejecucion.decisiones)),
+        ("sin parada forzada (tope, repetición o salida inválida)", not any(d["forzada"] for d in ejecucion.decisiones)),
         (f"a lo más {max_delegaciones} delegaciones", ruta.count("investigador") + ruta.count("analista") <= max_delegaciones),
     ]
     if escenario.necesita_analista:

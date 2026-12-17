@@ -69,15 +69,41 @@ def llamadas_de(mensajes: Sequence[AnyMessage]) -> list[LlamadaHerramienta]:
     return llamadas
 
 
+def formatear_argumentos(llamada: LlamadaHerramienta) -> str:
+    return ", ".join(f"{k}={v!r}" for k, v in llamada["argumentos"].items())
+
+
+MAX_CARACTERES_RESULTADO = 400  # por resultado parcial; las fichas del investigador son largas
+
+
+def resultados_parciales(llamadas: Sequence[LlamadaHerramienta]) -> str:
+    """Lo que un especialista alcanzó a obtener con sus herramientas antes de agotar sus pasos."""
+    lineas = []
+    for llamada in llamadas:
+        if llamada["error"] or llamada["resultado"] == "(sin respuesta)":
+            continue
+        argumentos = formatear_argumentos(llamada)
+        resultado = " ".join(llamada["resultado"].split())
+        if len(resultado) > MAX_CARACTERES_RESULTADO:
+            resultado = resultado[:MAX_CARACTERES_RESULTADO] + " […]"
+        lineas.append(f"- {llamada['herramienta']}({argumentos}) → {resultado}")
+    return "\n".join(lineas)
+
+
 def con_aporte_anterior(entrada: str, aportes: list[Aporte], agente: Especialista) -> str:
     """Si el supervisor vuelve a delegar en ``agente``, le agrega su último aporte para que lo refine."""
     anteriores = [a for a in aportes if a["agente"] == agente]
     if not anteriores:
         return entrada
-    return (
-        f"{entrada}\n\nTu aporte anterior (el supervisor pidió refinarlo; corrige o completa lo que haga falta):\n"
-        f"{anteriores[-1]['contenido']}"
-    )
+    anterior = anteriores[-1]
+    if not anterior["completo"]:
+        encabezado = (
+            "Tu intento anterior quedó incompleto. Reutiliza los resultados que ya obtuviste en vez de repetir esas "
+            "llamadas (salvo que necesites un resultado que aparece cortado con […]) y termina lo que falta"
+        )
+    else:
+        encabezado = "Tu aporte anterior (el supervisor pidió refinarlo; corrige o completa lo que haga falta)"
+    return f"{entrada}\n\n{encabezado}:\n{anterior['contenido']}"
 
 
 async def ejecutar_especialista(
@@ -92,7 +118,8 @@ async def ejecutar_especialista(
     """Corre el agente con ``entrada`` como único mensaje y arma su ``Aporte``.
 
     Si el agente agota ``max_pasos`` sin responder, el aporte queda marcado como
-    incompleto (con lo que alcanzó a consultar) y el supervisor decide si refinar.
+    incompleto e incluye los resultados que alcanzó a obtener, para que un
+    refinamiento siga desde ahí en vez de empezar de cero.
     """
     mensajes: list[AnyMessage] = [HumanMessage(entrada)]
     completo = True
@@ -105,12 +132,14 @@ async def ejecutar_especialista(
     except GraphRecursionError:
         completo = False
     final = mensajes[-1]
+    llamadas = llamadas_de(mensajes)
     if completo and isinstance(final, AIMessage) and not final.tool_calls:
         contenido = _texto(final).strip()
     else:
         completo = False
         contenido = f"(El {nombre} agotó sus {max_pasos} pasos sin terminar su respuesta.)"
-    llamadas = llamadas_de(mensajes)
+        if parciales := resultados_parciales(llamadas):
+            contenido += f"\nResultados que alcanzó a obtener con sus herramientas:\n{parciales}"
     return Aporte(
         agente=nombre,
         numero=numero,

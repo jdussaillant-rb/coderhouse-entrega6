@@ -55,7 +55,7 @@ def test_verificar_detecta_fallas() -> None:
     checks = dict(verificar(ESCENARIO, _ejecucion(ruta, "Paga 70 USD.", forzada=True), max_delegaciones=5))
     assert not checks["delegó primero al investigador"]
     assert not checks["el analista intervino después del investigador"]
-    assert not checks["sin llegar al tope de delegaciones"]
+    assert not checks["sin parada forzada (tope, repetición o salida inválida)"]
     assert not checks["la respuesta dice 68"] and not checks["menciona NMB-4291"]
 
 

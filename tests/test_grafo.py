@@ -2,8 +2,17 @@
 
 from __future__ import annotations
 
+import functools
+import itertools
 import json
+from collections.abc import Callable
 from pathlib import Path
+
+import httpx2
+import openai
+import pytest
+from langchain_core.exceptions import OutputParserException
+from langchain_openai.chat_models.base import OpenAIRateLimitError
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
@@ -11,6 +20,7 @@ from base_conocimiento import BaseConocimiento
 from config import Settings
 from state import EstadoOrquestador
 from graph import construir_grafo, ejecutar, formatear_traza, limite_de_pasos
+from agents.supervisor import DecisionSupervisor, normalizar_instruccion
 from tests.fakes import ModeloPorRol, decide, llamada, pide
 
 CONSULTA = "Un cliente Pyme tuvo 130 minutos de caída en un mes de 30 días. ¿Qué crédito le corresponde?"
@@ -23,6 +33,12 @@ TRAMOS = [
     {"etiqueta": "crédito 50 %", "hasta": 95.0},
 ]
 RESPUESTA_OK = "Disponibilidad 99,70 %: le corresponde un crédito del 10 % [05_sla_clientes.pdf#p3]."
+
+
+def instrucciones_distintas(agente: str, texto: str) -> Callable[[], DecisionSupervisor]:
+    """Supervisor que nunca finaliza y cambia la instrucción cada vez (no lo corta la regla de repetición)."""
+    contador = itertools.count(1)
+    return lambda: decide(agente, f"{texto}, intento {next(contador)}.")
 
 
 def modelo_flujo_feliz() -> ModeloPorRol:
@@ -120,7 +136,7 @@ async def test_regla_de_parada_corta_al_supervisor_infinito(base: BaseConocimien
     settings = Settings(max_delegaciones=3)
     modelo = ModeloPorRol(
         por_defecto={
-            "supervisor": lambda: decide("investigador", "Busca otra vez el SLA."),
+            "supervisor": instrucciones_distintas("investigador", "Busca el SLA"),
             "investigador": lambda: AIMessage("No está en los documentos."),
             "sintetizador": lambda: AIMessage("No encontré el dato en los documentos."),
         }
@@ -172,6 +188,8 @@ async def test_especialista_que_agota_sus_pasos_queda_incompleto(base: BaseConoc
     aporte = ejecucion.aportes[0]
     assert not aporte["completo"] and "agotó sus 3 pasos" in aporte["contenido"]
     assert aporte["llamadas"] and aporte["fuentes"]  # se conserva lo que alcanzó a consultar
+    assert "Resultados que alcanzó a obtener" in aporte["contenido"]
+    assert "buscar_documentos(consulta='SLA') →" in aporte["contenido"]
     assert "[INCOMPLETO]" in str(modelo.recibidos["supervisor"][1][1].content)
 
 
@@ -205,7 +223,7 @@ async def test_peor_camino_termina_dentro_del_limite(base: BaseConocimiento) -> 
     settings = Settings(max_delegaciones=4, max_intentos_sintesis=3)
     modelo = ModeloPorRol(
         por_defecto={
-            "supervisor": lambda: decide("analista", "Calcula otra vez."),
+            "supervisor": instrucciones_distintas("analista", "Calcula otra vez"),
             "analista": lambda: AIMessage("Listo."),
             "sintetizador": lambda: AIMessage("Son 777 unidades."),
         }
@@ -235,3 +253,97 @@ async def test_refinar_le_pasa_al_especialista_su_aporte_anterior(base: BaseCono
     primera, segunda = (str(r[1].content) for r in modelo.recibidos["analista"])
     assert "Tu aporte anterior" not in primera
     assert "Tu aporte anterior" in segunda and "Resultado: 5" in segunda
+
+
+async def test_instruccion_repetida_pasa_a_la_sintesis(base: BaseConocimiento, settings: Settings) -> None:
+    """El supervisor pide tres veces lo mismo (como en emprende_tope): a la segunda se corta sin esperar el tope."""
+    modelo = ModeloPorRol(
+        por_defecto={
+            "supervisor": lambda: decide("investigador", "Busca la severidad de la caída."),
+            "investigador": lambda: AIMessage("La severidad no está en los documentos."),
+            "sintetizador": lambda: AIMessage("La severidad no está en los documentos."),
+        }
+    )
+    ejecucion = await ejecutar(construir_grafo(modelo, base, settings), "¿Qué severidad tiene?", limite_de_pasos(settings))
+    assert ejecucion.ruta.count("investigador") == 1
+    assert [(d["siguiente"], d["forzada"]) for d in ejecucion.decisiones] == [("investigador", False), ("sintetizador", True)]
+    assert "repitió una instrucción" in ejecucion.decisiones[-1]["razon"]
+    assert ejecucion.validada
+
+
+async def test_instruccion_repetida_tras_aporte_incompleto_se_permite(base: BaseConocimiento) -> None:
+    """Si el especialista quedó a medias, repetir la instrucción es un reintento que parte de lo ya calculado."""
+    settings = Settings(especialista_max_pasos=3)
+    modelo = ModeloPorRol(
+        decisiones=[decide("analista", "Calcula 130 / 60."), decide("analista", "Calcula 130 / 60."), decide("finalizar")],
+        guiones={
+            "analista": [
+                pide(llamada("calcular", "c1", expresion="130 / 60")),
+                pide(llamada("calcular", "c2", expresion="130 / 60")),  # agota los 3 pasos
+                AIMessage("- 130 / 60 = 2.1667"),
+            ],
+            "sintetizador": [AIMessage("Son 2,17 horas.")],
+        },
+    )
+    ejecucion = await ejecutar(construir_grafo(modelo, base, settings), "¿130 minutos en horas?", limite_de_pasos(settings))
+    assert [a["completo"] for a in ejecucion.aportes] == [False, True]
+    assert not any(d["forzada"] for d in ejecucion.decisiones)
+    assert ejecucion.aportes[0]["contenido"].count("calcular(") == 1  # la llamada sin respuesta no se lista
+    segunda = str(modelo.recibidos["analista"][-1][1].content)
+    assert "quedó incompleto" in segunda and '"resultado": 2.166667' in segunda
+
+
+def _falla(error: Exception) -> DecisionSupervisor:
+    raise error
+
+
+async def test_salida_invalida_del_supervisor_sintetiza_con_lo_que_hay(base: BaseConocimiento, settings: Settings) -> None:
+    cortada = openai.LengthFinishReasonError.__new__(openai.LengthFinishReasonError)  # respuesta cortada por largo
+    errores: list[Exception] = [OutputParserException("JSON inválido"), cortada]
+    for error in errores:
+        modelo = ModeloPorRol(
+            por_defecto={"supervisor": functools.partial(_falla, error)},
+            guiones={"sintetizador": [AIMessage("No hay datos para responder.")]},
+        )
+        ejecucion = await ejecutar(construir_grafo(modelo, base, settings), "¿Qué es Nimbus?", limite_de_pasos(settings))
+        decision = ejecucion.decisiones[0]
+        assert decision["forzada"] and decision["siguiente"] == "sintetizador"
+        assert type(error).__name__ in decision["razon"]
+        assert ejecucion.respuesta == "No hay datos para responder."
+
+
+async def test_repetir_tras_un_aporte_de_otro_especialista_se_permite(base: BaseConocimiento, settings: Settings) -> None:
+    """El investigador corrigió un dato entre medio: la misma instrucción al analista ahora trae otra entrada."""
+    modelo = ModeloPorRol(
+        decisiones=[
+            decide("analista", "Calcula el crédito con 99,70 %."),
+            decide("investigador", "Busca otra vez la tabla de créditos."),
+            decide("analista", "Calcula el crédito con 99,70 %."),
+            decide("finalizar"),
+        ],
+        guiones={
+            "analista": [AIMessage("Crédito 25 %."), AIMessage("Crédito 10 %.")],
+            "investigador": [AIMessage(HALLAZGO)],
+            "sintetizador": [AIMessage("Le corresponde un crédito.")],
+        },
+    )
+    ejecucion = await ejecutar(construir_grafo(modelo, base, settings), CONSULTA, limite_de_pasos(settings))
+    assert [a["agente"] for a in ejecucion.aportes] == ["analista", "investigador", "analista"]
+    assert not any(d["forzada"] for d in ejecucion.decisiones)
+
+
+def test_normalizar_instruccion_conserva_numeros_y_operadores() -> None:
+    assert normalizar_instruccion("  Calcula 130 / 60. ") == normalizar_instruccion("calcula 130 / 60")
+    assert normalizar_instruccion("Calcula 130 / 60.") != normalizar_instruccion("Calcula 130 * 60.")
+    assert normalizar_instruccion("Usa 99,5 %.") != normalizar_instruccion("Usa 995 %.")
+
+
+async def test_error_de_la_api_en_el_supervisor_no_se_trata_como_salida_invalida(
+    base: BaseConocimiento, settings: Settings
+) -> None:
+    """langchain-openai reenvuelve los errores de la API; deben llegar a la CLI, no convertirse en una síntesis."""
+    respuesta = httpx2.Response(429, request=httpx2.Request("POST", "https://api.openai.com/v1/chat/completions"))
+    error = OpenAIRateLimitError(message="límite de uso", response=respuesta, body=None)
+    modelo = ModeloPorRol(por_defecto={"supervisor": functools.partial(_falla, error)})
+    with pytest.raises(openai.RateLimitError):
+        await ejecutar(construir_grafo(modelo, base, settings), "¿Qué es Nimbus?", limite_de_pasos(settings))

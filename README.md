@@ -37,7 +37,7 @@ pip install -r requirements-dev.txt
 cp .env.example .env      # completar OPENAI_API_KEY; el resto tiene defaults válidos
 python main.py "Un cliente Pyme emitió 13.400 documentos este mes. ¿Cuánto paga de excedente?"
 python demo.py            # 16 escenarios con verificaciones -> trazas/traza_demo.log y .json
-pytest -q && mypy         # 86 tests sin red ni API key · tipado strict
+pytest -q && mypy         # 92 tests sin red ni API key · tipado strict
 ```
 
 La primera ejecución indexa los 46 fragmentos en `vectorstore/` (unos segundos); después solo se reindexa si cambian los documentos o el modelo de embeddings. [`demo.ipynb`](demo.ipynb) muestra una consulta real nodo por nodo, con su salida guardada.
@@ -59,9 +59,10 @@ Las herramientas son de los especialistas; el supervisor y la síntesis no usan.
 ## Por qué esta topología y cómo se resuelven los conflictos
 
 - **Supervisor jerárquico** en vez de una cadena fija: la cantidad y el orden de las delegaciones dependen de la consulta (un dato faltante se pide de nuevo, un cálculo mal hecho se manda a refinar), y todo pasa por un único punto que decide y deja registrado por qué.
-- **Contexto acotado:** el investigador recibe solo la instrucción del supervisor. El analista recibe la instrucción y las respuestas del investigador, sin la consulta original ni los resultados crudos de las búsquedas. Si el supervisor pide refinar, el especialista recibe además su propio aporte anterior. El supervisor ve las respuestas de cada aporte, pero no los resultados crudos de las herramientas. Un test verifica qué mensajes recibe cada uno.
+- **Contexto acotado:** el investigador recibe solo la instrucción del supervisor. El analista recibe la instrucción y las respuestas del investigador, sin la consulta original ni los resultados crudos de las búsquedas. Si el supervisor pide refinar, el especialista recibe además su propio aporte anterior. El supervisor ve las respuestas de cada aporte, pero no los resultados crudos de las herramientas. La excepción es un aporte incompleto: trae un extracto de lo que el especialista alcanzó a obtener, para que el reintento siga desde ahí. Un test verifica qué mensajes recibe cada uno.
 - **Conflictos:** sobre lo que dice un documento manda el investigador, con su fuente; sobre los cálculos y qué regla o tramo aplica manda el analista, porque los hizo con herramientas; las conclusiones del investigador sobre el caso se ignoran. La regla salió de la primera prueba: el investigador concluyó por su cuenta "crédito del 50 %", el supervisor le creyó por sobre el cálculo correcto del analista (10 %) y lo hizo recalcular cuatro veces. Ojo: la regla vive en los prompts del supervisor y de la síntesis, el código no la impone.
-- **Paradas:** al llegar a `ORQ_MAX_DELEGACIONES` (5) el supervisor pasa a la síntesis sin consultar al LLM. La validación puede pedir una sola redacción más (`ORQ_MAX_INTENTOS_SINTESIS=2`) y después entrega la respuesta con un aviso de lo que no pasó. Cada especialista tiene su propio `recursion_limit`.
+- **Paradas:** al llegar a `ORQ_MAX_DELEGACIONES` (5) el supervisor pasa a la síntesis sin consultar al LLM. Si repite una instrucción que el especialista acaba de responder completa, también se pasa a la síntesis, porque otra vuelta traería lo mismo; lo mismo si su salida estructurada no es válida. La validación puede pedir una sola redacción más (`ORQ_MAX_INTENTOS_SINTESIS=2`) y después entrega la respuesta con un aviso de lo que no pasó. Cada especialista tiene un `recursion_limit` de 16 pasos: 7 vueltas de modelo y herramientas, y la respuesta.
+- **Cómo se llegó a esas paradas.** En la corrida 3 de la primera versión publicada, 3 de 16 ejecuciones llegaron al tope: el analista tenía 10 pasos, pero su prompt le pide una llamada por resultado intermedio, y 6 de sus 23 aportes quedaron incompletos; el reintento partía de cero y a veces volvía a agotarse (4 veces seguidas en `soporte_horas_habiles`). Además, el supervisor llegó a pedirle al investigador tres veces seguidas la misma instrucción.
 - **El rechazo de la validación vuelve al sintetizador, no al supervisor.** En la primera versión volvía al supervisor, que le atribuía al analista problemas de redacción (una cita faltante) y lo hacía recalcular hasta la regla de parada, a veces estropeando un cálculo correcto.
 
 ## Resultados
@@ -70,30 +71,32 @@ Las herramientas son de los especialistas; el supervisor y la síntesis no usan.
 
 | Grupo | Corrida 1 | Corrida 2 | Corrida 3 |
 |---|---|---|---|
-| Desarrollo (82 verificaciones) | 76 · 3/8 escenarios completos | 77 · 4/8 | 71 · 2/8 |
-| Control (86 verificaciones) | 81 · 5/8 | 84 · 7/8 | 80 · 5/8 |
+| Desarrollo (82 verificaciones) | 73 · 4/8 escenarios completos | 72 · 3/8 | 76 · 4/8 |
+| Control (86 verificaciones) | 83 · 6/8 | 80 · 5/8 | 81 · 5/8 |
 
-No puedo decir que los ajustes hayan mejorado el control: antes de hacerlos, con verificaciones algo más laxas, también daba 5/8, y la variación entre corridas es del mismo tamaño. [`trazas/traza_demo.log`](trazas/traza_demo.log) es la corrida 3 completa. Un escenario de control resumido:
+Las paradas nuevas cortaron los bucles: ninguna de las 48 ejecuciones llegó al tope (antes, 3 de 16 en una corrida), solo 1 de 54 aportes del analista quedó incompleto y ninguna pasó de 4 delegaciones. La regla de repetición cortó una ejecución por corrida. En aciertos no hay una mejora clara: la versión anterior dio 76, 77 y 71 en desarrollo y 81, 84 y 80 en control, y la variación entre corridas es del mismo tamaño. Tampoco puedo decir que los ajustes de prompts hayan mejorado el control: antes de hacerlos también daba 5/8. [`trazas/traza_demo.log`](trazas/traza_demo.log) es la corrida 3 completa. Un escenario de control resumido:
 
 ```
 Consulta: "¿Cuántos días pasan los PDF en la clase de almacenamiento estándar de S3 antes de moverse a Glacier, y qué porcentaje del plazo total de conservación (en días, años de 365) representa ese período?"
-  supervisor → investigador: Faltan datos sobre el plazo de conservación de los PDF en la clase de almacenamiento estándar de S3 y el plazo total de conservación.
+  supervisor → investigador: Faltan datos sobre el plazo de conservación de los PDF en la clase de almacenamiento estándar de S3 y el total de conservación.
   investigador · buscar_documentos(consulta='plazo de conservación de los PDF en la clase de almacenamiento estándar de S3') → [{"id": "01_arquitectura_plataforma.md#L34-39", ...
-  supervisor → analista: Faltan los cálculos sobre el porcentaje que representa el período de 90 días respecto al plazo total de conservación de 7 años.
-  analista · calcular(expresion='7 * 365') → {"resultado": 2555}
-  analista · calcular(expresion='(90 / (7 * 365)) * 100') → {"resultado": 3.522505}
+  investigador · buscar_documentos(consulta='plazo total de conservación en días o años para PDF en almacenamiento estándar antes de moverse a Glacier') → [...]
+  supervisor → analista: Faltan los cálculos del porcentaje que representa el período de 90 días respecto al plazo total de conservación de 2,555 días.
+  analista · calcular(expresion='(90 / 2555) * 100') → {"resultado": 3.522505}
   supervisor → sintetizador: Todos los datos necesarios fueron proporcionados por el investigador y los cálculos fueron realizados correctamente por el analista, cumpliendo con la rúbrica.
   validación (intento 1): aprobada
 Respuesta: Los PDF pasan **90 días** en la clase de almacenamiento estándar de S3 antes de moverse a Glacier, lo que representa aproximadamente **3.52%** del plazo total de conservación. [...]
 ```
 
+Un detalle: el investigador dijo "7 años" y el supervisor le pasó al analista "2,555 días", o sea que hizo 7 × 365 de cabeza, un cálculo que le tocaba al analista. El resultado es correcto, pero el prompt no lo impide del todo.
+
 ## Limitaciones
 
-- **Fallas que se repiten.** El supervisor no siempre le pasa al investigador las condiciones del caso, así que el analista cuenta como caída algo que el SLA excluye: `mantenimiento_excluido` (mantenimiento programado) y `c_exclusion_sii` (caída del SII) fallan en las 3 corridas. `soporte_horas_habiles` falla porque el analista no tiene herramientas de calendario.
-- **El supervisor a veces empeora las cosas.** En la corrida 3 de `pyme_credito` le dijo al analista que su crédito del 10 % era incorrecto, cuando era el correcto, y la respuesta final terminó diciendo que no corresponde crédito. En `emprende_tope` de la misma corrida le pidió al investigador cuatro veces "la severidad de la caída", que no hace falta, hasta la regla de parada.
-- **La validación revisa la procedencia, no que el razonamiento sea correcto.** Una cifra que sale de una herramienta pasa aunque la fórmula esté mal, y las cifras chicas casi siempre aparecen en algún documento. En `soporte_horas_habiles` rechazó la hora correcta (lunes 11:00, que el analista no calculó con herramientas) en la corrida 1, y en la corrida 3 aprobó una incorrecta (12:00, porque el 12 aparece en los documentos). El chequeo de corchetes obliga a redactar de nuevo muchas respuestas: 21 de los 30 rechazos fueron por eso.
+- **Fallas que se repiten.** El supervisor no siempre le pasa al investigador las condiciones del caso, así que el analista cuenta como caída algo que el SLA excluye: `mantenimiento_excluido` (mantenimiento programado) y `c_exclusion_sii` (caída del SII) fallan en las 3 corridas. `soporte_horas_habiles` falla en 2 de 3 porque el analista no tiene herramientas de calendario: suma horas hábiles a mano y se equivoca de día o de hora. En esas dos corridas la regla de repetición cortó el ciclo de refinamientos.
+- **El supervisor no siempre revisa la coherencia que pide su rúbrica.** En la corrida 2 de `pyme_credito` el analista calculó una disponibilidad de −202,33 % y el supervisor la dio por buena; la respuesta concluyó un crédito del 50 % en vez del 10 %. La regla de repetición evita las vueltas inútiles, pero no que el supervisor finalice con un cálculo malo.
+- **La validación revisa la procedencia, no que el razonamiento sea correcto.** Una cifra que sale de una herramienta pasa aunque la fórmula esté mal, y las cifras chicas casi siempre aparecen en algún documento. La respuesta de −202,33 % de `pyme_credito` pasó la validación porque esa cifra salió de una herramienta. El chequeo de corchetes obliga a redactar de nuevo muchas respuestas (`[Aporte 2]`, `[cálculo realizado]`): 25 de los 29 rechazos de las 3 corridas fueron por eso.
 - **Algunas verificaciones también son débiles:** las cifras chicas sin `%` (los 2 y 3 endpoints de `c_webhooks`) pueden aparecer por casualidad, y en `rate_limit` el modelo a veces responde en solicitudes por minuto, que es correcto pero no lo que mide la demo.
-- En la demo cada consulta tardó entre 16 y 72 s (mediana 28 s). No hay memoria entre consultas: cada ejecución parte con un estado nuevo.
+- En la demo cada consulta tardó entre 14 y 49 s (mediana 25 s). No hay memoria entre consultas: cada ejecución parte con un estado nuevo.
 
 ## Extender
 
